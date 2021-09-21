@@ -1,0 +1,25 @@
+﻿  hdrloader.cpp
+  nffread.cpp
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffread.cpp(172,16): warning C4244: '*=': conversion from 'double' to 'float', possible loss of data
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffread.cpp(173,16): warning C4244: '*=': conversion from 'double' to 'float', possible loss of data
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffread.cpp(174,16): warning C4244: '*=': conversion from 'double' to 'float', possible loss of data
+  nffview.cpp
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(153,22): error C2039: 'CMaterial': is not a member of 'NFFStore'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffstore.h(27): message : see declaration of 'NFFStore'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(153,32): error C4430: missing type specifier - int assumed. Note: C++ does not support default-int
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(153,32): error C2143: syntax error: missing ';' before '&'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(153,33): error C2065: 'm': undeclared identifier
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(154,16): error C2065: 'm': undeclared identifier
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(154,24): error C2065: 'm': undeclared identifier
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(154,30): error C2065: 'm': undeclared identifier
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(154,38): error C2065: 'm': undeclared identifier
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(154,44): error C2065: 'm': undeclared identifier
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(154,52): error C2065: 'm': undeclared identifier
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(154,57): error C2660: 'glColor3f': function does not take 1 arguments
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.19041.0\um\GL\gl.h(1178,25): message : see declaration of 'glColor3f'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(196,54): warning C4474: 'fprintf' : too many arguments passed for format string
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(196,54): message : placeholders and their parameters expect 1 variadic arguments, but 2 were provided
+  testapp.cpp
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(83,10): fatal error C1083: Cannot open include file: 'sgl.h': No such file or directory
+  timer.cpp
+  Generating Code...
