@@ -1,3 +1,0 @@
-C:/Users/tcicv/Desktop/CVUT TEMP/APG/Projekt/temp/CMakeFiles/testapp.dir
-C:/Users/tcicv/Desktop/CVUT TEMP/APG/Projekt/temp/CMakeFiles/ALL_BUILD.dir
-C:/Users/tcicv/Desktop/CVUT TEMP/APG/Projekt/temp/CMakeFiles/ZERO_CHECK.dir

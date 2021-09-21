@@ -1,0 +1,3 @@
+C:/Users/tcicv/Desktop/CVUT TEMP/APG/Projekt/SGL-APG/testapp/build/CMakeFiles/testapp.dir
+C:/Users/tcicv/Desktop/CVUT TEMP/APG/Projekt/SGL-APG/testapp/build/CMakeFiles/ALL_BUILD.dir
+C:/Users/tcicv/Desktop/CVUT TEMP/APG/Projekt/SGL-APG/testapp/build/CMakeFiles/ZERO_CHECK.dir

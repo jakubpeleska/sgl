@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="16.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\testapp\hdrloader.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\testapp\nffread.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\testapp\testapp.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\testapp\timer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\testapp\sgl\sgl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\testapp\hdrloader.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\testapp\nffread.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\testapp\nffstore.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\testapp\nffwrite.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\testapp\timer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\testapp\sgl\sgl.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\testapp\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{558DE463-8BD6-3B82-B4F1-465227322022}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{B2E376CA-705E-300C-9826-F8934F74A7C4}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>
