@@ -9,7 +9,7 @@
 
 /// uncomment the tests you wish to run
 
-//#define TEST0
+#define TEST0
 //#define TEST1
 //#define TEST2
 //#define TEST3
@@ -80,7 +80,7 @@
 #include <GL/glut.h>
 #endif
 
-#include "sgl.h"
+#include "sgl/sgl.h"
 #include "timer.h"
 #include "nffread.h"
 #include "nffstore.h"

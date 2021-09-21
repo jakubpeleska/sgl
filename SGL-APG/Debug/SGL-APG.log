@@ -1,25 +1,53 @@
-﻿  hdrloader.cpp
-  nffread.cpp
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffread.cpp(172,16): warning C4244: '*=': conversion from 'double' to 'float', possible loss of data
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffread.cpp(173,16): warning C4244: '*=': conversion from 'double' to 'float', possible loss of data
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffread.cpp(174,16): warning C4244: '*=': conversion from 'double' to 'float', possible loss of data
-  nffview.cpp
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(153,22): error C2039: 'CMaterial': is not a member of 'NFFStore'
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffstore.h(27): message : see declaration of 'NFFStore'
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(153,32): error C4430: missing type specifier - int assumed. Note: C++ does not support default-int
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(153,32): error C2143: syntax error: missing ';' before '&'
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(153,33): error C2065: 'm': undeclared identifier
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(154,16): error C2065: 'm': undeclared identifier
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(154,24): error C2065: 'm': undeclared identifier
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(154,30): error C2065: 'm': undeclared identifier
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(154,38): error C2065: 'm': undeclared identifier
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(154,44): error C2065: 'm': undeclared identifier
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(154,52): error C2065: 'm': undeclared identifier
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(154,57): error C2660: 'glColor3f': function does not take 1 arguments
-C:\Program Files (x86)\Windows Kits\10\Include\10.0.19041.0\um\GL\gl.h(1178,25): message : see declaration of 'glColor3f'
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(196,54): warning C4474: 'fprintf' : too many arguments passed for format string
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffview.cpp(196,54): message : placeholders and their parameters expect 1 variadic arguments, but 2 were provided
-  testapp.cpp
-C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(83,10): fatal error C1083: Cannot open include file: 'sgl.h': No such file or directory
-  timer.cpp
-  Generating Code...
+﻿  testapp.cpp
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffstore.h(195,1): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\nffstore.h(260,1): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(100,34): warning C4305: 'initializing': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(101,17): warning C4305: 'initializing': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(101,30): warning C4305: 'initializing': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(219,29): warning C4305: '*=': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(313,52): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(366,36): warning C4305: '-=': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(369,48): warning C4305: '+=': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(370,29): warning C4244: 'argument': conversion from 'double' to 'float', possible loss of data
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(395,3): warning C4305: '=': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(395,28): warning C4305: '-=': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(413,22): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(415,22): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(417,28): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(419,22): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(421,22): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(427,18): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(429,18): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(487,25): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(488,20): warning C4244: 'argument': conversion from 'double' to 'float', possible loss of data
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(571,27): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(583,27): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(599,27): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(611,27): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(619,27): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(623,27): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(627,27): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(628,27): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(634,27): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(639,27): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(641,27): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(663,19): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(666,20): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(698,19): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(734,17): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(737,3): warning C4305: '=': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(737,29): warning C4305: '+=': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(789,19): warning C4244: '+=': conversion from 'double' to 'float', possible loss of data
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(798,75): warning C4244: 'argument': conversion from 'double' to 'float', possible loss of data
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(798,33): warning C4244: 'argument': conversion from 'double' to 'float', possible loss of data
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(803,29): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(804,27): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(812,38): warning C4244: 'argument': conversion from 'double' to 'float', possible loss of data
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(813,38): warning C4244: 'argument': conversion from 'double' to 'float', possible loss of data
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(820,3): warning C4305: 'initializing': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(820,36): warning C4305: '+=': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(821,43): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(822,52): warning C4305: 'argument': truncation from 'double' to 'float'
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\testapp.cpp(1021,24): warning C4244: 'return': conversion from 'double' to 'float', possible loss of data
+testapp.obj : error LNK2005: _main already defined in nffview.obj
+C:\Users\tcicv\Desktop\CVUT TEMP\APG\Projekt\SGL-APG\SGL-APG\Debug\SGL-APG.exe : fatal error LNK1169: one or more multiply defined symbols found

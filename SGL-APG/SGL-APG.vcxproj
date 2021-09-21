@@ -142,6 +142,7 @@
     <ClCompile Include="hdrloader.cpp" />
     <ClCompile Include="nffread.cpp" />
     <ClCompile Include="nffview.cpp" />
+    <ClCompile Include="sgl\sgl.cpp" />
     <ClCompile Include="testapp.cpp" />
     <ClCompile Include="timer.cpp" />
   </ItemGroup>
@@ -150,6 +151,7 @@
     <ClInclude Include="nffread.h" />
     <ClInclude Include="nffstore.h" />
     <ClInclude Include="nffwrite.h" />
+    <ClInclude Include="sgl\sgl.h" />
     <ClInclude Include="timer.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
