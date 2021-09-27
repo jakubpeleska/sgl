@@ -7,7 +7,14 @@
 // Edited: Jakub Hendrich, Daniel Meister, CTU Prague
 //---------------------------------------------------------------------------
 
+#include <stack>
 #include "sgl.h"
+
+//---------------------------------------------------------------------------
+// Matrix transformation stack
+//---------------------------------------------------------------------------
+std::stack<float*> transStack;
+
 
 /// Current error code.
 static sglEErrorCode _libStatus = SGL_NO_ERROR;
