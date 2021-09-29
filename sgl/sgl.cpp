@@ -11,12 +11,7 @@
 #include <iostream>
 #include "sgl.h"
 
-//---------------------------------------------------------------------------
-// Matrix transformation stacks and transformation matrices
-//---------------------------------------------------------------------------
-std::stack<float*>* _transStacks;
-sglEMatrixMode _matrixMode;
-float* _currentMatrix;
+
 
 
 /// Current error code.
