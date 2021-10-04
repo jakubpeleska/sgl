@@ -1,14 +1,18 @@
 #pragma once
-#include <stack>
-#include "sgl.h"
+#include <unordered_map>
+#include "Context.h"
 
-class InitManager
+
+class ContextManager
 {
-	//---------------------------------------------------------------------------
-	// Matrix transformation stacks and transformation matrices
-	//---------------------------------------------------------------------------
-	std::stack<float*> _transStacks[2];
-	sglEMatrixMode _matrixMode;
-	float* _currentMatrix;
+	public:
+		Context* currentContext;
+		std::unordered_map<int,Context*> contexts;
+		int createContext(int width, int height);
+		ContextManager();
+		~ContextManager();
+
+	private:
+		short int _contextCounter = 0;
 };
 

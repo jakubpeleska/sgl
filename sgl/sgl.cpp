@@ -7,12 +7,13 @@
 // Edited: Jakub Hendrich, Daniel Meister, CTU Prague
 //---------------------------------------------------------------------------
 
-#include <stack>
-#include <iostream>
 #include "sgl.h"
 
+//---------------------------------------------------------------------------
+// Global variables
+//---------------------------------------------------------------------------
 
-
+ContextManager* _contextManager = NULL;
 
 /// Current error code.
 static sglEErrorCode _libStatus = SGL_NO_ERROR;
@@ -61,19 +62,62 @@ const char* sglGetErrorString(sglEErrorCode error)
 // Initialization functions
 //---------------------------------------------------------------------------
 
-void sglInit(void) {}
+void sglInit(void) {
+  _contextManager = new ContextManager();
+}
 
-void sglFinish(void) {}
+void sglFinish(void) {
+  delete _contextManager;
+  _contextManager = NULL;
+}
 
-int sglCreateContext(int width, int height) {return 0;}
+int sglCreateContext(int width, int height) {
+  int id = _contextManager->createContext(width, height);
+  if (id < 0) {
+    setErrCode(SGL_OUT_OF_MEMORY);
+  }
+  return id;
+}
 
-void sglDestroyContext(int id) {}
+void sglDestroyContext(int id) {
+  if (id == _contextManager->currentContext->id) {
+    setErrCode(SGL_INVALID_OPERATION);
+    return;
+  }
+  try {
+    Context* toBeDeleted = _contextManager->contexts.at(id);
+    delete toBeDeleted;
+    _contextManager->contexts.erase(id);
+  }
+  catch (std::out_of_range& e) {
+    setErrCode(SGL_INVALID_VALUE);
+  }
+}
 
-void sglSetContext(int id) {}
+void sglSetContext(int id) {
+  try {
+    Context* c = _contextManager->contexts.at(id);
+    _contextManager->currentContext = c;
+  }
+  catch (std::out_of_range& e) {
+    setErrCode(SGL_INVALID_VALUE);
+  }
+}
 
-int sglGetContext(void) {return 0;}
+int sglGetContext(void) {
+  if (_contextManager->currentContext == nullptr) {
+    setErrCode(SGL_INVALID_OPERATION);
+    return -1;
+  }
+  return _contextManager->currentContext->id;
+}
 
-float *sglGetColorBufferPointer(void) {return 0;}
+float *sglGetColorBufferPointer(void) {
+  if (_contextManager->currentContext == nullptr) {
+    return NULL;
+  }
+  return _contextManager->currentContext->colorBuffer;
+}
 
 //---------------------------------------------------------------------------
 // Drawing functions
@@ -105,89 +149,72 @@ void sglArc(float x, float y, float z, float radius, float from, float to) {}
 
 void sglMatrixMode(sglEMatrixMode mode)
 {
-    if (mode != SGL_MODELVIEW || mode != SGL_PROJECTION) {
-        std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
-        return;
-    }
-    // TODO
-    //if (context not allocated or or this function is called from sglBegin or sglEnd){
-    //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
-    //  return;
-    //}
+  if (mode != SGL_MODELVIEW && mode != SGL_PROJECTION) {
+      std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
+      return;
+  }
+  // TODO
+  //if (context not allocated or or this function is called from sglBegin or sglEnd){
+  //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
+  //  return;
+  //}
 
-    _matrixMode = mode;
+  _contextManager->currentContext->matrixMode = mode;
 }
 
 void sglPushMatrix(void) 
 {
-    // TODO
-    //if (_transStacks[_matrixMode] vytvori overflow) {
-    //    std::cerr << sglGetErrorString(SGL_STACK_UNDERFLOW) << std::endl;
-    //    return;
-    //}
+  // TODO
+  //if (_transStacks[_matrixMode] vytvori overflow) {
+  //    std::cerr << sglGetErrorString(SGL_STACK_UNDERFLOW) << std::endl;
+  //    return;
+  //}
     
-    //if (context not allocated or or this function is called from sglBegin or sglEnd){
-    //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
-    //  return;
-    //}
-
-    _transStacks[_matrixMode].push(_currentMatrix);
-    // _currentMatrix = nullptr; maybe???
+  //if (context not allocated or or this function is called from sglBegin or sglEnd){
+  //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
+  //  return;
+  //}
+  float* duplicate = new float[16];
+  memcpy(duplicate, _contextManager->currentContext->currentMatrix, 16 * sizeof(float));
+  _contextManager->currentContext->getStack()->push(duplicate);
 }
 
 void sglPopMatrix(void) 
 {
-    if (_transStacks[_matrixMode].size() <= 1) {
-        // nejsem si jisty pouzitim funkci "setErrCode" a "sglGetError"
-        std::cerr << sglGetErrorString(SGL_STACK_UNDERFLOW) << std::endl;
-        return;
-    }
-    // TODO
-    //if (context not allocated or or this function is called from sglBegin or sglEnd){
-    //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
-    //  return;
-    //}
+  std::stack<float*>* s = _contextManager->currentContext->getStack();
+  if (s->size() <= 1) {
+      // nejsem si jisty pouzitim funkci "setErrCode" a "sglGetError"
+      std::cerr << sglGetErrorString(SGL_STACK_UNDERFLOW) << std::endl;
+      return;
+  }
+  // TODO
+  //if (context not allocated or or this function is called from sglBegin or sglEnd){
+  //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
+  //  return;
+  //}
 
-    _transStacks[_matrixMode].pop();
+  s->pop();
 }
 
 void sglLoadIdentity(void)
 {
-    // TODO
-    //if (context not allocated or or this function is called from sglBegin or sglEnd){
-    //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
-    //  return;
-    //}
-
-    int len = sizeof(_currentMatrix) / sizeof(float);
-    int lineSize = sqrt(len);
-    for (int i = 0; i < lineSize; i+=1) {
-        for (int j = 0; j < lineSize; j += 1) {
-            if (i == j) {
-                _currentMatrix[i * lineSize + j] = 1;
-            }
-            else {
-                _currentMatrix[i * lineSize + j] = 0;
-            }
-        }
-    }
+  // TODO
+  //if (context not allocated or or this function is called from sglBegin or sglEnd){
+  //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
+  //  return;
+  //}
+  memcpy(_contextManager->currentContext->currentMatrix, identity4x4, 16 * sizeof(float));
 }
 
 void sglLoadMatrix(const float *matrix)
 {
-    // TODO
-    //if (context not allocated or or this function is called from sglBegin or sglEnd){
-    //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
-    //  return;
-    //}
+  // TODO
+  //if (context not allocated or or this function is called from sglBegin or sglEnd){
+  //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
+  //  return;
+  //}
 
-    delete(_currentMatrix);
-    int sizeOfMatrix = sizeof(matrix) / sizeof(float);
-    _currentMatrix = new float [sizeOfMatrix];
-    for (int i = 0; i < sizeOfMatrix; i += 1) {
-        _currentMatrix[i] = matrix[i];
-    }
-
+  memcpy(_contextManager->currentContext->currentMatrix, matrix, 16 * sizeof(float));
 }
 
 void sglMultMatrix(const float *matrix)
@@ -198,23 +225,22 @@ void sglMultMatrix(const float *matrix)
     //  return;
     //}
 
-    int len = sizeof(_currentMatrix) / sizeof(float);
-    int lineSize = sqrt(len);
-    float* newMatrix = new float[len];
-    float sum;
-
+  int lineSize = 4;
+  float* newMatrix = new float[16];
+  float* currentMatrix = _contextManager->currentContext->currentMatrix;
+  float sum;
+  for (int col = 0; col < lineSize; col += 1) {
     for (int row = 0; row < lineSize; row += 1) {
-        for (int col = 0; col < lineSize; col += 1) {
-            sum = 0;
-            for (int c = 0; c < lineSize; c += 1) {
-                sum += _currentMatrix[row * lineSize + c] * matrix[col + c * lineSize];
-            }
-            newMatrix[row * lineSize + col] = sum;
-        }
+      sum = 0;
+      for (int c = 0; c < lineSize; c += 1) {
+          sum += currentMatrix[row + c * lineSize] * matrix[col * lineSize + c];
+      }
+      newMatrix[row * lineSize + col] = sum;
     }
+  }
 
-    sglLoadMatrix(newMatrix);
-    delete(newMatrix);
+  sglLoadMatrix(newMatrix);
+  delete[] newMatrix;
 }
 
 void sglTranslate(float x, float y, float z) 
@@ -231,19 +257,18 @@ void sglTranslate(float x, float y, float z)
 
 void sglScale(float scalex, float scaley, float scalez)
 {
-    // TODO
-    //if (context not allocated or or this function is called from sglBegin or sglEnd){
-    //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
-    //  return;
-    //}
+  // TODO
+  //if (context not allocated or or this function is called from sglBegin or sglEnd){
+  //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
+  //  return;
+  //}
 
-    // pochopil jsem, ze aplikace matic pri nasobeni je v poradi C*M, jednotlivymi konstantami budu tedy multiplikovat sloupce
-    // vzhledem k tomu, ze jsou zadany 3 souradnice, budu spolehat na to, ze matice je ctvercova dimenze 3
-    for (int i = 0; i < 3; i+=1) {
-        _currentMatrix[i * 3]     *= scalex;
-        _currentMatrix[i * 3 + 1] *= scaley;
-        _currentMatrix[i * 3 + 2] *= scalez;
-    }
+  float* currentMatrix = _contextManager->currentContext->currentMatrix;
+  for (int i = 0; i < 3; i+=1) {
+    currentMatrix[i]     *= scalex;
+    currentMatrix[i + 4] *= scaley;
+    currentMatrix[i + 7] *= scalez;
+  }
 }
 
 void sglRotate2D(float angle, float centerx, float centery) {}

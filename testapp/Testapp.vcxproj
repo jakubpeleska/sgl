@@ -62,9 +62,11 @@
   <ItemGroup>
     <ClCompile Include="..\hdrloader.cpp" />
     <ClCompile Include="..\nffread.cpp" />
+    <ClCompile Include="..\sgl\Context.cpp" />
     <ClCompile Include="..\sgl\ContextManager.cpp" />
     <ClCompile Include="..\sgl\DrawManager.cpp" />
     <ClCompile Include="..\sgl\sgl.cpp" />
+    <ClCompile Include="..\sgl\utils.cpp" />
     <ClCompile Include="..\testapp.cpp" />
     <ClCompile Include="..\timer.cpp" />
   </ItemGroup>
@@ -73,9 +75,11 @@
     <ClInclude Include="..\nffread.h" />
     <ClInclude Include="..\nffstore.h" />
     <ClInclude Include="..\nffwrite.h" />
+    <ClInclude Include="..\sgl\Context.h" />
     <ClInclude Include="..\sgl\ContextManager.h" />
     <ClInclude Include="..\sgl\DrawManager.h" />
     <ClInclude Include="..\sgl\sgl.h" />
+    <ClInclude Include="..\sgl\utils.h" />
     <ClInclude Include="..\timer.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
