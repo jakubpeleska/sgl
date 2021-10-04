@@ -10,6 +10,7 @@ class Context
 		int height;
 		float* colorBuffer;
 		float* depthBuffer;
+		bool isDrawing;
 		sglEMatrixMode matrixMode;
 		float* currentMatrix;
 		std::stack<float*>* getStack();

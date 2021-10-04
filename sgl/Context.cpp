@@ -8,6 +8,7 @@ Context::Context(int id, int width, int height) {
 	this->depthBuffer = new float[width * height];
 	this->currentMatrix = new float[16];
 	this->matrixMode = SGL_MODELVIEW;
+	this->isDrawing = false;
 }
 
 std::stack<float*>* Context::getStack()

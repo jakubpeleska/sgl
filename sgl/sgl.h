@@ -31,10 +31,11 @@
 #pragma once
 #include <iostream>
 #include "ContextManager.h"
-#include "utils.h"
 
 #ifndef _SGL_H_
 #define _SGL_H_
+
+#include "utils.h"
 
 //---------------------------------------------------------------------------
 // Error handling functions

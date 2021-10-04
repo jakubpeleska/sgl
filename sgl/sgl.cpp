@@ -147,33 +147,31 @@ void sglArc(float x, float y, float z, float radius, float from, float to) {}
 // Transform functions
 //---------------------------------------------------------------------------
 
+bool sglIsValidOperation()
+{
+    return (_contextManager->currentContext != nullptr && _contextManager->currentContext->isDrawing);
+}
+
 void sglMatrixMode(sglEMatrixMode mode)
 {
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
   if (mode != SGL_MODELVIEW && mode != SGL_PROJECTION) {
-      std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
+      setErrCode(SGL_INVALID_ENUM);
       return;
   }
-  // TODO
-  //if (context not allocated or or this function is called from sglBegin or sglEnd){
-  //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
-  //  return;
-  //}
-
+ 
   _contextManager->currentContext->matrixMode = mode;
 }
 
 void sglPushMatrix(void) 
 {
-  // TODO
-  //if (_transStacks[_matrixMode] vytvori overflow) {
-  //    std::cerr << sglGetErrorString(SGL_STACK_UNDERFLOW) << std::endl;
-  //    return;
-  //}
-    
-  //if (context not allocated or or this function is called from sglBegin or sglEnd){
-  //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
-  //  return;
-  //}
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
   float* duplicate = new float[16];
   memcpy(duplicate, _contextManager->currentContext->currentMatrix, 16 * sizeof(float));
   _contextManager->currentContext->getStack()->push(duplicate);
@@ -181,49 +179,45 @@ void sglPushMatrix(void)
 
 void sglPopMatrix(void) 
 {
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+
   std::stack<float*>* s = _contextManager->currentContext->getStack();
   if (s->size() <= 1) {
       // nejsem si jisty pouzitim funkci "setErrCode" a "sglGetError"
-      std::cerr << sglGetErrorString(SGL_STACK_UNDERFLOW) << std::endl;
+      setErrCode(SGL_STACK_UNDERFLOW);
       return;
   }
-  // TODO
-  //if (context not allocated or or this function is called from sglBegin or sglEnd){
-  //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
-  //  return;
-  //}
-
   s->pop();
 }
 
 void sglLoadIdentity(void)
 {
-  // TODO
-  //if (context not allocated or or this function is called from sglBegin or sglEnd){
-  //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
-  //  return;
-  //}
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
   memcpy(_contextManager->currentContext->currentMatrix, identity4x4, 16 * sizeof(float));
 }
 
 void sglLoadMatrix(const float *matrix)
 {
-  // TODO
-  //if (context not allocated or or this function is called from sglBegin or sglEnd){
-  //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
-  //  return;
-  //}
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
 
   memcpy(_contextManager->currentContext->currentMatrix, matrix, 16 * sizeof(float));
 }
 
 void sglMultMatrix(const float *matrix)
 {
-    // TODO
-    //if (context not allocated or or this function is called from sglBegin or sglEnd){
-    //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
-    //  return;
-    //}
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
 
   int lineSize = 4;
   float* newMatrix = new float[16];
@@ -245,23 +239,23 @@ void sglMultMatrix(const float *matrix)
 
 void sglTranslate(float x, float y, float z) 
 {
-    // TODO
-    //if (context not allocated or or this function is called from sglBegin or sglEnd){
-    //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
-    //  return;
-    //}
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
 
-    // TODO
-    // nejsem si jisty, zdali je matice v homogennich souradnicich, ci ne. 
+    float * mat = _contextManager->currentContext->currentMatrix;
+    mat[12] += x;
+    mat[13] += y;
+    mat[14] += z;
 }
 
 void sglScale(float scalex, float scaley, float scalez)
 {
-  // TODO
-  //if (context not allocated or or this function is called from sglBegin or sglEnd){
-  //  std::cerr << sglGetErrorString(SGL_INVALID_ENUM) << std::endl;
-  //  return;
-  //}
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
 
   float* currentMatrix = _contextManager->currentContext->currentMatrix;
   for (int i = 0; i < 3; i+=1) {
@@ -271,15 +265,97 @@ void sglScale(float scalex, float scaley, float scalez)
   }
 }
 
-void sglRotate2D(float angle, float centerx, float centery) {}
+void sglRotate2D(float angle, float centerx, float centery) 
+{
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+    float* matrix = new float[16];
+    float cosAlpha = cos(angle);
+    float sinAlpha = sin(angle);
+    
+    matrix[0] = matrix[5] = cosAlpha;
+    matrix[1] = -sinAlpha;
+    matrix[4] = sinAlpha;
+    matrix[12] = centerx * cosAlpha + centery * sinAlpha - centerx;
+    matrix[13] = -centerx * sinAlpha + centery * cosAlpha - centery;
+    matrix[10] = matrix[15] = 1;
+    matrix[2] = matrix[3] = matrix[6] = matrix[7] = matrix[8] = matrix[9] = matrix[11] = matrix[14] = 0;
 
-void sglRotateY(float angle) {}
+    sglMultMatrix(matrix);
+    delete[] matrix;
+}
 
-void sglOrtho(float left, float right, float bottom, float top, float near, float far) {}
+void sglRotateY(float angle)
+{
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+    float* matrix = new float[16];
+    float cosAlpha = cos(angle);
+    float sinAlpha = sin(angle);
 
-void sglFrustum(float left, float right, float bottom, float top, float near, float far) {}
+    matrix[0] = matrix[10] = cosAlpha;
+    matrix[2] = -sinAlpha;
+    matrix[8] = sinAlpha;
+    matrix[5] = matrix[15] = 1;
+    matrix[1] = matrix[3] = matrix[4] = matrix[6] = matrix[7] = matrix[9] = matrix[11] = matrix[12] = matrix[13] = matrix[14] = 0;
 
-void sglViewport(int x, int y, int width, int height) {}
+    sglMultMatrix(matrix);
+    delete[] matrix;
+}
+
+void sglOrtho(float left, float right, float bottom, float top, float near, float far)
+{
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+
+    float* matrix = new float[16];
+    matrix[0] = 2 / (right - left);
+    matrix[5] = 2 / (top - bottom);
+    matrix[10] = -2 / (far - near);
+    matrix[12] = -(right + left) / (right - left);
+    matrix[13] = -(top + bottom) / (top - bottom);
+    matrix[14] = -(far + near) / (far - near);
+    matrix[15] = 1;
+    matrix[1] = matrix[2] = matrix[3] = matrix[4] = matrix[6] = matrix[7] = matrix[8] = matrix[9] = matrix[11] = 0;
+
+    sglMultMatrix(matrix);
+    delete[] matrix;
+}
+
+void sglFrustum(float left, float right, float bottom, float top, float near, float far)
+{
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+
+    float* matrix = new float[16];
+    matrix[0] = 2 * near / (right - left);
+    matrix[5] = 2 * near / (top - bottom);
+    matrix[10] = -(far + near) / (far - near);
+    matrix[8] = (right + left) / (right - left);
+    matrix[9] = (top + bottom) / (top - bottom);
+    matrix[11] = -1;
+    matrix[14] = 2 * far * near / (far - near);
+    matrix[1] = matrix[2] = matrix[3] = matrix[4] = matrix[6] = matrix[7] = matrix[12] = matrix[13] = matrix[15] = 0;
+
+    sglMultMatrix(matrix);
+    delete[] matrix;
+}
+
+void sglViewport(int x, int y, int width, int height)
+{
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+}
 
 //---------------------------------------------------------------------------
 // Attribute functions
