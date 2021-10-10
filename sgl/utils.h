@@ -89,3 +89,11 @@ enum sglEEnableFlags {
   /// enable/disable depth test
   SGL_DEPTH_TEST = 1
 };
+
+struct Color {
+  float r, g, b, a;
+};
+
+struct Vertex {
+  float x, y, z, w;
+};

@@ -119,23 +119,83 @@ float *sglGetColorBufferPointer(void) {
   return _contextManager->currentContext->colorBuffer;
 }
 
+bool sglIsValidOperation()
+{
+  return _contextManager->currentContext != nullptr && !_contextManager->currentContext->isDrawing;
+}
+
 //---------------------------------------------------------------------------
 // Drawing functions
 //---------------------------------------------------------------------------
 
-void sglClearColor(float r, float g, float b, float alpha) {}
+void sglClearColor(float r, float g, float b, float alpha) {
+  if (!sglIsValidOperation()) {
+    setErrCode(SGL_INVALID_OPERATION);
+    return;
+  }
+  _contextManager->currentContext->clearColor = { r, g, b, 1};
+}
 
-void sglClear(unsigned what) {}
+void sglClear(unsigned what) {
+  if (what >> 2) {
+    setErrCode(SGL_INVALID_VALUE);
+    return;
+  }
+  Context* c = _contextManager->currentContext;
+  int size = c->width * c->height;
+  if (what & SGL_COLOR_BUFFER_BIT) {
+    /// ???????????????????????
+    ///  Maybe there is a better way to do this?
+    /// ???????????????????????
+    for (int i = 0; i < size; i++) {
+      c->colorBuffer[i * 3] = c->clearColor.r;
+      c->colorBuffer[i * 3 + 1] = c->clearColor.g;
+      c->colorBuffer[i * 3 + 2] = c->clearColor.b;
+    }
+  }
+  if (what & SGL_DEPTH_BUFFER_BIT) {
+    std::fill(c->depthBuffer, c->depthBuffer + (size - 1), FLT_MAX);
+  }
+}
 
-void sglBegin(sglEElementType mode) {}
+void sglBegin(sglEElementType mode) {
+  if (!sglIsValidOperation()) {
+    setErrCode(SGL_INVALID_OPERATION);
+    return;
+  }
+  if (mode >= 0 && mode < 8) {
+    _contextManager->currentContext->drawingMode = mode;
+    _contextManager->currentContext->isDrawing = true;
+  }
+  else if (mode == 8) {
+    _contextManager->currentContext->isDrawing = true;
+  }
+  else {
+    setErrCode(SGL_INVALID_ENUM);
+  }
+}
 
-void sglEnd(void) {}
+void sglEnd(void) {
+  Context* c = _contextManager->currentContext;
+  if (c == nullptr || !c->isDrawing) {
+    setErrCode(SGL_INVALID_OPERATION);
+    return;
+  }
+  c->draw();
+  c->isDrawing = false;
+}
 
-void sglVertex4f(float x, float y, float z, float w) {}
+void sglVertex4f(float x, float y, float z, float w) {
+  _contextManager->currentContext->VAO.push_back({ x,y,z,w });
+}
 
-void sglVertex3f(float x, float y, float z) {}
+void sglVertex3f(float x, float y, float z) {
+  _contextManager->currentContext->VAO.push_back({ x,y,z,1 });
+}
 
-void sglVertex2f(float x, float y) {}
+void sglVertex2f(float x, float y) {
+  _contextManager->currentContext->VAO.push_back({ x,y,0,1 });
+}
 
 void sglCircle(float x, float y, float z, float radius) {}
 
@@ -146,11 +206,6 @@ void sglArc(float x, float y, float z, float radius, float from, float to) {}
 //---------------------------------------------------------------------------
 // Transform functions
 //---------------------------------------------------------------------------
-
-bool sglIsValidOperation()
-{
-    return (_contextManager->currentContext != nullptr && _contextManager->currentContext->isDrawing);
-}
 
 void sglMatrixMode(sglEMatrixMode mode)
 {
@@ -174,7 +229,7 @@ void sglPushMatrix(void)
     }
   float* duplicate = new float[16];
   memcpy(duplicate, _contextManager->currentContext->currentMatrix, 16 * sizeof(float));
-  _contextManager->currentContext->getStack()->push(duplicate);
+  _contextManager->currentContext->getCurrentStack()->push(duplicate);
 }
 
 void sglPopMatrix(void) 
@@ -184,7 +239,7 @@ void sglPopMatrix(void)
         return;
     }
 
-  std::stack<float*>* s = _contextManager->currentContext->getStack();
+  std::stack<float*>* s = _contextManager->currentContext->getCurrentStack();
   if (s->size() <= 1) {
       // nejsem si jisty pouzitim funkci "setErrCode" a "sglGetError"
       setErrCode(SGL_STACK_UNDERFLOW);
@@ -355,13 +410,24 @@ void sglViewport(int x, int y, int width, int height)
         setErrCode(SGL_INVALID_OPERATION);
         return;
     }
+    if (width < 0 || height < 0) {
+      setErrCode(SGL_INVALID_VALUE);
+      return;
+    }
+
 }
 
 //---------------------------------------------------------------------------
 // Attribute functions
 //---------------------------------------------------------------------------
 
-void sglColor3f(float r, float g, float b) {}
+void sglColor3f(float r, float g, float b) {
+  if (!sglIsValidOperation()) {
+    setErrCode(SGL_INVALID_OPERATION);
+    return;
+  }
+  _contextManager->currentContext->drawColor = { r,g,b,1 };
+}
 
 void sglAreaMode(sglEAreaMode mode) {}
 
