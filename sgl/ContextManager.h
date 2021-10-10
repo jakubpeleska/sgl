@@ -9,7 +9,6 @@ class ContextManager
 		Context* currentContext;
 		std::map<int,Context*> contexts;
 		int createContext(int width, int height);
-		ContextManager();
 		~ContextManager();
 
 	private:

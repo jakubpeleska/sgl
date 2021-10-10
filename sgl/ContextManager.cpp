@@ -15,9 +15,6 @@ int ContextManager::createContext(int width, int height)
 	return id;
 }
 
-ContextManager::ContextManager(void) {
-}
-
 ContextManager::~ContextManager(void) {
 	for (auto& context : this->contexts) {
 		delete context.second;
