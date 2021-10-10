@@ -80,9 +80,6 @@
     <ClCompile Include="..\sgl\ContextManager.cpp">
       <Filter>Source Files\sgl</Filter>
     </ClCompile>
-    <ClCompile Include="..\sgl\DrawManager.cpp">
-      <Filter>Source Files\sgl</Filter>
-    </ClCompile>
     <ClCompile Include="..\sgl\sgl.cpp">
       <Filter>Source Files\sgl</Filter>
     </ClCompile>
@@ -110,9 +107,6 @@
       <Filter>Header Files\sgl</Filter>
     </ClInclude>
     <ClInclude Include="..\sgl\ContextManager.h">
-      <Filter>Header Files\sgl</Filter>
-    </ClInclude>
-    <ClInclude Include="..\sgl\DrawManager.h">
       <Filter>Header Files\sgl</Filter>
     </ClInclude>
     <ClInclude Include="..\sgl\sgl.h">
