@@ -149,10 +149,9 @@ void Context::_drawPoints()
 
 void Context::_drawLines()
 {
-	const int length = VAO.size();
-	for (int i = 0; i < length; i+=2)
+	const int last = VAO.size() - 1;
+	for (int i = 0; i < last; i+=2)
 	{
-		if (i + 1 == length) return;
 		// ignoring rounding
 		_drawLine(VAO[i].x, VAO[i].y, VAO[i + 1].x, VAO[i + 1].y);
 	}
@@ -160,9 +159,22 @@ void Context::_drawLines()
 
 void Context::_drawLineStrip()
 {
+	const int last = VAO.size() - 1;
+	for (int i = 0; i < last; i++)
+	{
+		// ignoring rounding
+		_drawLine(VAO[i].x, VAO[i].y, VAO[i + 1].x, VAO[i + 1].y);
+	}
 }
 
 void Context::_drawLineLoop()
 {
+	const int last = VAO.size() - 1;
+	for (int i = 0; i < last; i++)
+	{
+		// ignoring rounding
+		_drawLine(VAO[i].x, VAO[i].y, VAO[i + 1].x, VAO[i + 1].y);
+	}
+	_drawLine(VAO[last].x, VAO[last].y, VAO[0].x, VAO[0].y);
 }
 
