@@ -312,6 +312,7 @@ void sglScale(float scalex, float scaley, float scalez)
         return;
     }
 
+
   float* currentMatrix = _contextManager->currentContext->currentMatrix;
   for (int i = 0; i < 3; i+=1) {
     currentMatrix[i]     *= scalex;
