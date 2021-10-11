@@ -106,33 +106,35 @@ void Context::_drawPoint(int x, int y)
 void Context::_drawLine(int x0, int y0, int x1, int y1)
 {
 	int delta2X = (x1 - x0)*2, delta2Y = (y1 - y0)*2, pi = delta2Y - (x1 - x0);
-	float m = (float)delta2Y / (float)delta2X;
+	int signX = (delta2X > 0) - (delta2X < 0), signY = (delta2Y > 0) - (delta2Y < 0);
+	float m = std::abs((float)delta2Y / (float)delta2X);
+	delta2X *= signX;
+	delta2Y *= signY;
 
+	_drawPoint(x0, y0);
 	if (m > 1) {
-		for (int x = x0, y = y0; y <= y1; y++)
+		for (int x = x0, y = y0; y != y1; y += signY)
 		{
-			_drawPoint(x, y);
 			pi += delta2X;
 			if (pi >= 0)
 			{
-				x++;
+				x += signX;
 				pi -= delta2Y;
 			}
+			_drawPoint(x, y);
 		}
-		//_drawPoint(x1, y1);
 	}
 	else {
-		for (int x = x0, y = y0; x <= x1; x++)
+		for (int x = x0, y = y0; x != x1; x += signX)
 		{
-			_drawPoint(x, y);
 			pi += delta2Y;
 			if (pi >= 0)
 			{
-				y++;
+				y += signY;
 				pi -= delta2X;
 			}
+			_drawPoint(x, y);
 		}
-		//_drawPoint(x1, y1);
 	}
 }
 
