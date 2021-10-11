@@ -197,11 +197,41 @@ void sglVertex2f(float x, float y) {
   _contextManager->currentContext->VAO.push_back({ x,y,0,1 });
 }
 
-void sglCircle(float x, float y, float z, float radius) {}
+void sglCircle(float x, float y, float z, float radius) {
+  if (!sglIsValidOperation()) {
+    setErrCode(SGL_INVALID_OPERATION);
+    return;
+  }
+  if (radius < 0) {
+    setErrCode(SGL_INVALID_VALUE);
+    return;
+  }
+  _contextManager->currentContext->drawCircle(x, y, z, radius);
+}
 
-void sglEllipse(float x, float y, float z, float a, float b) {}
+void sglEllipse(float x, float y, float z, float a, float b) {
+  if (!sglIsValidOperation()) {
+    setErrCode(SGL_INVALID_OPERATION);
+    return;
+  }
+  if (a < 0 || b < 0) {
+    setErrCode(SGL_INVALID_VALUE);
+    return;
+  }
+  _contextManager->currentContext->drawEllipse(x, y, z, a, b);
+}
 
-void sglArc(float x, float y, float z, float radius, float from, float to) {}
+void sglArc(float x, float y, float z, float radius, float from, float to) {
+  if (!sglIsValidOperation()) {
+    setErrCode(SGL_INVALID_OPERATION);
+    return;
+  }
+  if (radius < 0) {
+    setErrCode(SGL_INVALID_VALUE);
+    return;
+  }
+  _contextManager->currentContext->drawArc(x, y, z, radius, from, to);
+}
 
 //---------------------------------------------------------------------------
 // Transform functions
@@ -414,7 +444,7 @@ void sglViewport(int x, int y, int width, int height)
       setErrCode(SGL_INVALID_VALUE);
       return;
     }
-
+    _contextManager->currentContext->setViewportTransform(x, y, width, height);
 }
 
 //---------------------------------------------------------------------------

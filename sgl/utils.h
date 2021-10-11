@@ -97,3 +97,7 @@ struct Color {
 struct Vertex {
   float x, y, z, w;
 };
+
+struct Viewport {
+  int x, y, widthHalf, heightHalf;
+};

@@ -1,4 +1,7 @@
 #pragma once
+#define _USE_MATH_DEFINES
+
+#include <cmath>
 #include <vector>
 #include <stack>
 
@@ -29,18 +32,21 @@ class Context
 		sglEMatrixMode matrixMode;
 		float* currentMatrix;
 		std::stack<float*>* getCurrentStack();
+		void setViewportTransform(int x, int y, int width, int height);
 
 		// Methods
 		Context(int id, int width, int height);
 		void draw();
-		void drawCircle(float x, float y, float z, float radius);
-		void drawEllipse(float x, float y, float z, float a, float b);
-		void drawArc(float x, float y, float z, float radius, float from, float to);
+		void drawCircle(float cx, float cy, float cz, float radius);
+		void drawEllipse(float cx, float cy, float cz, float a, float b);
+		void drawArc(float cx, float cy, float cz, float radius, float from, float to);
 		~Context();
 
 	private:
+		Viewport _viewport;
 		int _bufferSize;
 		std::stack<float*> _transStacks[2];
+		Vertex _transformPoint(Vertex v);
 		void _transformVAO();
 		void _drawPoint(int x, int y);
 		void _drawLine(int x0, int y0, int x1, int y1);
@@ -48,4 +54,6 @@ class Context
 		void _drawLines();
 		void _drawLineStrip();
 		void _drawLineLoop();
+		void _draw4Points(int x, int y, float cx, float cy, float cz);
+		void _draw8Points(int x, int y, int cx, int cy);
 };
