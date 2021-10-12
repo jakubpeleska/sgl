@@ -197,7 +197,19 @@ void sglVertex2f(float x, float y) {
   _contextManager->currentContext->VAO.push_back({ x,y,0,1 });
 }
 
-void sglCircle(float x, float y, float z, float radius) {}
+void sglCircle(float x, float y, float z, float radius)
+{
+    if(radius <= 0){
+        setErrCode(SGL_INVALID_VALUE);
+        return;
+    }
+    if (!sglIsValidOperation) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+    
+    _contextManager->currentContext->drawCircle(x, y, z, radius);
+}
 
 void sglEllipse(float x, float y, float z, float a, float b) {}
 

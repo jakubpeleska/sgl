@@ -41,6 +41,25 @@ void Context::draw()
 
 void Context::drawCircle(float x, float y, float z, float radius)
 {
+	Vertex center = {x, y, z, 1};
+	center = _transformPoint(center);
+	radius *= (float)sqrt((double)currentMatrix[0] * (double)currentMatrix[5] - (double)currentMatrix[1] * (double)currentMatrix[4]);
+
+	float _x = 0, _y = radius;
+	float p = 3.0f - 2.0f * radius;
+	float fourX = 0, fourY = 4 * radius;
+
+	while (_x <= _y) {
+		_setSymPoint(_x, _y, center.x, center.y);
+		if (p > 0){
+			p -= fourY + 4;
+			fourY -= 4;
+			y -= 1;
+		}
+		p += fourX + 6;
+		fourX += 4;
+		_x += 1;
+	}
 }
 
 void Context::drawEllipse(float x, float y, float z, float a, float b)
@@ -65,33 +84,37 @@ Context::~Context(void) {
 	currentMatrix = NULL;
 }
 
+Vertex Context::_transformPoint(Vertex& v)
+{
+	Vertex ret;
+	ret.x =
+		currentMatrix[0] * v.x +
+		currentMatrix[4] * v.y +
+		currentMatrix[8] * v.z +
+		currentMatrix[12] * v.w;
+	ret.y =
+		currentMatrix[1] * v.x +
+		currentMatrix[5] * v.y +
+		currentMatrix[9] * v.z +
+		currentMatrix[13] * v.w;
+	ret.z =
+		currentMatrix[2] * v.x +
+		currentMatrix[6] * v.y +
+		currentMatrix[10] * v.z +
+		currentMatrix[14] * v.w;
+	ret.w =
+		currentMatrix[3] * v.x +
+		currentMatrix[7] * v.y +
+		currentMatrix[11] * v.z +
+		currentMatrix[15] * v.w;
+	return ret;
+}
+
 void Context::_transformVAO()
 {
 	// Parallelization and vector operations possible here
 	for (int i = 0; i < VAO.size(); i++)
-	{
-		Vertex v = VAO[i];
-		VAO[i].x =
-			currentMatrix[0] * v.x +
-			currentMatrix[4] * v.y +
-			currentMatrix[8] * v.z +
-			currentMatrix[12] * v.w;
-		VAO[i].y =
-			currentMatrix[1] * v.x +
-			currentMatrix[5] * v.y +
-			currentMatrix[9] * v.z +
-			currentMatrix[13] * v.w;
-		VAO[i].z =
-			currentMatrix[2] * v.x +
-			currentMatrix[6] * v.y +
-			currentMatrix[10] * v.z +
-			currentMatrix[14] * v.w;
-		VAO[i].w =
-			currentMatrix[3] * v.x +
-			currentMatrix[7] * v.y +
-			currentMatrix[11] * v.z +
-			currentMatrix[15] * v.w;
-	}
+		VAO[i] = _transformPoint(VAO[i]);
 }
 
 void Context::_drawPoint(int x, int y)
@@ -164,3 +187,15 @@ void Context::_drawLineLoop()
 {
 }
 
+void Context::_setSymPoint(int x, int y, int xc, int yc)
+{
+	_drawPoint(xc+x, yc+y);
+	_drawPoint(xc-x, yc-y);
+	_drawPoint(xc+x, yc+y);
+	_drawPoint(xc-x, yc-y);
+	_drawPoint(xc+y, yc+x);
+	_drawPoint(xc+y, yc-x);
+	_drawPoint(xc-y, yc+x);
+	_drawPoint(xc-y, yc-x);
+
+}

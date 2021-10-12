@@ -21,6 +21,7 @@
 #define HEIGHT 600
 #define TEST_0A
 #define TEST_0B
+#define TEST_2B
 #endif
 
 #ifdef TEST1
@@ -679,7 +680,10 @@ void DrawTestScene0A(void)
     }
     sglEnd();
   }
-
+  sglColor3f(1,0,0);
+  sglBegin(SGL_POINTS);
+  sglCircle(WIDTH/2, HEIGHT/2, 0, 20);
+  sglEnd();
   colorbuffer = (float*)sglGetColorBufferPointer();
 }
 

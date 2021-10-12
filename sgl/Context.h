@@ -49,4 +49,6 @@ class Context
 		void _drawLines();
 		void _drawLineStrip();
 		void _drawLineLoop();
+		Vertex _transformPoint(Vertex& v);
+		void _setSymPoint(int x, int y, int xc, int yc);
 };
