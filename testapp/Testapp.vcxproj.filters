@@ -115,5 +115,8 @@
     <ClInclude Include="..\sgl\utils.h">
       <Filter>Header Files\sgl</Filter>
     </ClInclude>
+    <ClInclude Include="..\sgl\sglData.h">
+      <Filter>Header Files\sgl</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

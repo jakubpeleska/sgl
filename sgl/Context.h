@@ -5,6 +5,7 @@
 #include <vector>
 #include <stack>
 
+#include "sglData.h"
 #include "utils.h"
 
 
@@ -31,6 +32,7 @@ class Context
 		// Transformation properties
 		sglEMatrixMode matrixMode;
 		float* currentMatrix;
+		void updateTransformMatrix();
 		std::stack<float*>* getCurrentStack();
 		void setViewportTransform(int x, int y, int width, int height);
 
@@ -46,7 +48,8 @@ class Context
 		Viewport _viewport;
 		int _bufferSize;
 		std::stack<float*> _transStacks[2];
-		Vertex _transformPoint(Vertex v);
+		float* _viewportMatrix;
+		float* _transformMatrix;
 		void _transformVAO();
 		void _drawPoint(int x, int y);
 		void _drawLine(int x0, int y0, int x1, int y1);

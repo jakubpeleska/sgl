@@ -35,7 +35,7 @@
 #ifndef _SGL_H_
 #define _SGL_H_
 
-#include "utils.h"
+#include "sglData.h"
 
 //---------------------------------------------------------------------------
 // Error handling functions

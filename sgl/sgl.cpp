@@ -8,6 +8,7 @@
 //---------------------------------------------------------------------------
 
 #include "sgl.h"
+#include "utils.h"
 
 //---------------------------------------------------------------------------
 // Global variables
@@ -202,7 +203,7 @@ void sglCircle(float x, float y, float z, float radius) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
-  if (radius < 0) {
+  if (radius <= 0) {
     setErrCode(SGL_INVALID_VALUE);
     return;
   }
@@ -214,7 +215,7 @@ void sglEllipse(float x, float y, float z, float a, float b) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
-  if (a < 0 || b < 0) {
+  if (a <= 0 || b <= 0) {
     setErrCode(SGL_INVALID_VALUE);
     return;
   }
@@ -226,7 +227,7 @@ void sglArc(float x, float y, float z, float radius, float from, float to) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
-  if (radius < 0) {
+  if (radius <= 0) {
     setErrCode(SGL_INVALID_VALUE);
     return;
   }
@@ -239,16 +240,17 @@ void sglArc(float x, float y, float z, float radius, float from, float to) {
 
 void sglMatrixMode(sglEMatrixMode mode)
 {
-    if (!sglIsValidOperation()) {
-        setErrCode(SGL_INVALID_OPERATION);
-        return;
-    }
+  if (!sglIsValidOperation()) {
+      setErrCode(SGL_INVALID_OPERATION);
+      return;
+  }
   if (mode != SGL_MODELVIEW && mode != SGL_PROJECTION) {
       setErrCode(SGL_INVALID_ENUM);
       return;
   }
  
   _contextManager->currentContext->matrixMode = mode;
+  _contextManager->currentContext->currentMatrix = _contextManager->currentContext->getCurrentStack()->top();
 }
 
 void sglPushMatrix(void) 
@@ -264,59 +266,49 @@ void sglPushMatrix(void)
 
 void sglPopMatrix(void) 
 {
-    if (!sglIsValidOperation()) {
-        setErrCode(SGL_INVALID_OPERATION);
-        return;
-    }
+  if (!sglIsValidOperation()) {
+      setErrCode(SGL_INVALID_OPERATION);
+      return;
+  }
 
   std::stack<float*>* s = _contextManager->currentContext->getCurrentStack();
   if (s->size() <= 1) {
-      // nejsem si jisty pouzitim funkci "setErrCode" a "sglGetError"
       setErrCode(SGL_STACK_UNDERFLOW);
       return;
   }
+  delete[] s->top();
   s->pop();
 }
 
 void sglLoadIdentity(void)
 {
-    if (!sglIsValidOperation()) {
-        setErrCode(SGL_INVALID_OPERATION);
-        return;
-    }
-  memcpy(_contextManager->currentContext->currentMatrix, identity4x4, 16 * sizeof(float));
+  if (!sglIsValidOperation()) {
+      setErrCode(SGL_INVALID_OPERATION);
+      return;
+  }
+
+  loadIdentity(_contextManager->currentContext->currentMatrix);
 }
 
 void sglLoadMatrix(const float *matrix)
 {
-    if (!sglIsValidOperation()) {
-        setErrCode(SGL_INVALID_OPERATION);
-        return;
-    }
+  if (!sglIsValidOperation()) {
+      setErrCode(SGL_INVALID_OPERATION);
+      return;
+  }
 
   memcpy(_contextManager->currentContext->currentMatrix, matrix, 16 * sizeof(float));
 }
 
 void sglMultMatrix(const float *matrix)
 {
-    if (!sglIsValidOperation()) {
-        setErrCode(SGL_INVALID_OPERATION);
-        return;
-    }
-
-  int lineSize = 4;
-  float* newMatrix = new float[16];
-  float* currentMatrix = _contextManager->currentContext->currentMatrix;
-  float sum;
-  for (int col = 0; col < lineSize; col += 1) {
-    for (int row = 0; row < lineSize; row += 1) {
-      sum = 0;
-      for (int c = 0; c < lineSize; c += 1) {
-          sum += currentMatrix[row + c * lineSize] * matrix[col * lineSize + c];
-      }
-      newMatrix[row * lineSize + col] = sum;
-    }
+  if (!sglIsValidOperation()) {
+      setErrCode(SGL_INVALID_OPERATION);
+      return;
   }
+
+  float* newMatrix = new float[16];
+  matrixMult(newMatrix, _contextManager->currentContext->currentMatrix, matrix);
 
   sglLoadMatrix(newMatrix);
   delete[] newMatrix;
@@ -324,30 +316,22 @@ void sglMultMatrix(const float *matrix)
 
 void sglTranslate(float x, float y, float z) 
 {
-    if (!sglIsValidOperation()) {
-        setErrCode(SGL_INVALID_OPERATION);
-        return;
-    }
+  if (!sglIsValidOperation()) {
+      setErrCode(SGL_INVALID_OPERATION);
+      return;
+  }
 
-    float * mat = _contextManager->currentContext->currentMatrix;
-    mat[12] += x;
-    mat[13] += y;
-    mat[14] += z;
+  matrixTranslate(_contextManager->currentContext->currentMatrix ,{ x,y,z,0 });
 }
 
 void sglScale(float scalex, float scaley, float scalez)
 {
-    if (!sglIsValidOperation()) {
-        setErrCode(SGL_INVALID_OPERATION);
-        return;
-    }
-
-  float* currentMatrix = _contextManager->currentContext->currentMatrix;
-  for (int i = 0; i < 3; i+=1) {
-    currentMatrix[i]     *= scalex;
-    currentMatrix[i + 4] *= scaley;
-    currentMatrix[i + 7] *= scalez;
+  if (!sglIsValidOperation()) {
+      setErrCode(SGL_INVALID_OPERATION);
+      return;
   }
+
+  matrixScale(_contextManager->currentContext->currentMatrix, { scalex, scaley, scalez, 1 });
 }
 
 void sglRotate2D(float angle, float centerx, float centery) 
@@ -440,7 +424,7 @@ void sglViewport(int x, int y, int width, int height)
         setErrCode(SGL_INVALID_OPERATION);
         return;
     }
-    if (width < 0 || height < 0) {
+    if (width <= 0 || height <= 0) {
       setErrCode(SGL_INVALID_VALUE);
       return;
     }
@@ -461,7 +445,18 @@ void sglColor3f(float r, float g, float b) {
 
 void sglAreaMode(sglEAreaMode mode) {}
 
-void sglPointSize(float size) {}
+void sglPointSize(float size) {
+  if (!sglIsValidOperation()) {
+    setErrCode(SGL_INVALID_OPERATION);
+    return;
+  }
+  if (size <= 0) {
+    setErrCode(SGL_INVALID_VALUE);
+    return;
+  }
+
+  _contextManager->currentContext->pointSize = size;
+}
 
 void sglEnable(sglEEnableFlags cap) {}
 
