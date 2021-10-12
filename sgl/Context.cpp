@@ -42,21 +42,33 @@ void Context::draw()
 
 void Context::drawCircle(float cx, float cy, float cz, float radius)
 {
-	radius *= sqrt(currentMatrix[0]*currentMatrix[5]-currentMatrix[1]*currentMatrix[4]);
-	Vertex center = _transformPoint({ cx,cy,cz,1 });
-	int p = -radius;
-	int x = radius;
-	int y = 0;
-	while (x >= y)
-	{
-		_draw8Points(x, y, center.x, center.y);
-		p += (y << 1) + 1;
-		y++;
-		if (p >= 0)
-		{
-			x--;
-			p -= x << 1;
+	Vertex center = {cx, cy, cz, 1};
+	center = _transformPoint(center);
+	//std::cout << "\nCircle:\n" << x << " " << y << " " << z << " , rad: " << radius << std::endl <<
+	//	         "  Center: " << center.x << " " << center.y << " " << center.z << " " << center.w << std::endl;
+	radius *= (float)sqrt((double)currentMatrix[0] * (double)currentMatrix[5] - (double)currentMatrix[1] * (double)currentMatrix[4]);
+	//std::cout << "New rad: " << radius << std::endl << std::endl;
+	float _x = 0, _y = radius;
+	float p = 3.0f - 2.0f * radius;
+	float fourX = 0, fourY = 4 * radius;
+	/*
+	for (int i = 0; i < 16; i += 1) {
+		if ((i & 3) == 0)
+			std::cout << std::endl;
+		std::cout << currentMatrix[i] << " ";
+	}
+	std::cout << getCurrentStack()->size() << std::endl;*/
+	while (_x <= _y) {
+		//std::cout << "Part: " << _x << " " << _y << std::endl;
+		_draw8Points(_x, _y, center.x, center.y);
+		if (p > 0){
+			p -= fourY + 4;
+			fourY -= 4;
+			_y -= 1;
 		}
+		p += fourX + 6;
+		fourX += 4;
+		_x += 1;
 	}
 }
 
@@ -164,9 +176,7 @@ void Context::_transformVAO()
 {
 	// Parallelization and vector operations possible here
 	for (int i = 0; i < VAO.size(); i++)
-	{
 		VAO[i] = _transformPoint(VAO[i]);
-	}
 }
 
 void Context::_drawPoint(int x, int y)
@@ -258,3 +268,26 @@ void Context::_draw8Points(int x, int y, int cx, int cy) {
 	_drawPoint(cx - y, cy - x);
 }
 
+
+
+void Context::normalize(Vertex& v)
+{
+	if (!(v.w == 0.0 || v.w == 1.0))
+		return;
+	float size = sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+	if (size == 1.0)
+		return;
+	v.x /= size;
+	v.y /= size;
+	v.z /= size;
+}
+
+void Context::fromHommogenous(Vertex& v)
+{
+	if (v.w == 1 || v.w == 0)
+		return;
+	v.x /= v.w;
+	v.y /= v.w;
+	v.z /= v.w;
+	v.w = 1;
+}

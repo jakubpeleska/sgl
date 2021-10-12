@@ -56,4 +56,6 @@ class Context
 		void _drawLineLoop();
 		void _draw4Points(int x, int y, float cx, float cy, float cz);
 		void _draw8Points(int x, int y, int cx, int cy);
+		void fromHommogenous(Vertex& v);
+		void normalize(Vertex& v);
 };
