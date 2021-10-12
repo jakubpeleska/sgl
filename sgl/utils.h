@@ -96,26 +96,4 @@ struct Color {
 
 struct Vertex {
   float x, y, z, w;
-
-  void normalize()
-  {
-	  if (!(w == 0.0 || w == 1.0))
-		  return;
-	  float size = sqrt(x * x + y * y + z * z);
-	  if (size == 1.0)
-		  return;
-	  x /= size;
-	  y /= size;
-	  z /= size;
-  }
-
-  void fromHommogenous()
-  {
-	  if (w == 1 || w == 0)
-		  return;
-	  x /= w;
-	  y /= w;
-	  z /= w;
-	  w = 1;
-  }
 };

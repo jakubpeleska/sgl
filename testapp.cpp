@@ -9,8 +9,8 @@
 #define _CRT_SECURE_NO_WARNINGS
 /// uncomment the tests you wish to run
 // #define USE_GUI
-#define TEST0
-//#define TEST1
+//#define TEST0
+#define TEST1
 //#define TEST2
 //#define TEST3
 //#define TEST4
@@ -21,7 +21,6 @@
 #define HEIGHT 600
 #define TEST_0A
 #define TEST_0B
-#define TEST_2B
 #endif
 
 #ifdef TEST1
@@ -682,7 +681,8 @@ void DrawTestScene0A(void)
   }
   sglColor3f(1,0,0);
   sglBegin(SGL_POINTS);
-  sglCircle(WIDTH/2, HEIGHT/2, 0, 20);
+  std::cout << WIDTH / 2 << " " << HEIGHT / 2 << std::endl;
+  sglCircle(WIDTH/2, HEIGHT/2, 0, 120);
   sglEnd();
   colorbuffer = (float*)sglGetColorBufferPointer();
 }
@@ -813,8 +813,9 @@ void DrawTestScene1A(void)
   sglColor3f(1,1,0);
 
   for (float rr=r/5; rr<=r; rr+=r/5) {
-    sglCircle(offsetx-1,offsety,0,0.5*rr);
-    sglCircle(offsetx+3,offsety,0,1.5*rr);
+      //std::cout <<r/5 <<" " << rr << " "<<rr*0.5 << std::endl;
+    sglCircle(offsetx-1,offsety,0,0.5*rr*500);
+    sglCircle(offsetx+3,offsety,0,1.5*rr*500);
   }
 
   offsetx = r;
