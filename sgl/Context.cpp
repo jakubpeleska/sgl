@@ -51,20 +51,19 @@ void Context::drawCircle(float cx, float cy, float cz, float radius) {
   radius *=
       (float)sqrt((double)_transformMatrix[0] * (double)_transformMatrix[5] -
                   (double)_transformMatrix[1] * (double)_transformMatrix[4]);
-
-  float _x = 0, _y = radius;
-  float p = 3.0f - 2.0f * radius;
-  float fourX = 0, fourY = 4 * radius;
-  while (_x <= _y) {
-    _draw8Points(_x, _y, center.x, center.y);
-    if (p > 0) {
-      p -= fourY + 4;
-      fourY -= 4;
-      _y -= 1;
+  int p = -radius;
+  int x = radius;
+  int y = 0;
+  while (x >= y)
+  {
+    _draw8Points(x, y, center.x, center.y);
+    p += (y << 1) + 1;
+    y++;
+    if (p >= 0)
+    {
+      x--;
+      p -= x << 1;
     }
-    p += fourX + 6;
-    fourX += 4;
-    _x += 1;
   }
 }
 
@@ -115,26 +114,19 @@ void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
   Vertex last = transformVertex(_transformMatrix, {cx + 1 * a, cy, cz, 1});
   for (int i = 1; i <= 40; i++) {
     float angle = step * i;
-    Vertex v =
-        transformVertex(_transformMatrix, {cx + (float)cos(angle) * a,
-                                           cy + (float)sin(angle) * b, cz, 1});
+    Vertex v = transformVertex(_transformMatrix, {cx + (float)cos(angle) * a, cy + (float)sin(angle) * b, cz, 1});
     _drawLine(last.x, last.y, v.x, v.y);
     last = v;
   }
 }
 
-void Context::drawArc(float cx, float cy, float cz, float radius, float from,
-                      float to) {
+void Context::drawArc(float cx, float cy, float cz, float radius, float from, float to) {
   updateTransformMatrix();
   float step = abs(to - from) / 40;
-  Vertex last = transformVertex(
-      _transformMatrix,
-      {cx + (float)cos(from) * radius, cy + (float)sin(from) * radius, cz, 1});
+  Vertex last = transformVertex(_transformMatrix, {cx + (float)cos(from) * radius, cy + (float)sin(from) * radius, cz, 1});
   for (int i = 1; i <= 40; i++) {
     float angle = step * i + from;
-    Vertex v = transformVertex(_transformMatrix,
-                               {cx + (float)cos(angle) * radius,
-                                cy + (float)sin(angle) * radius, cz, 1});
+    Vertex v = transformVertex(_transformMatrix,{cx + (float)cos(angle) * radius, cy + (float)sin(angle) * radius, cz, 1});
     _drawLine(last.x, last.y, v.x, v.y);
     last = v;
   }

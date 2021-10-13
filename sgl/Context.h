@@ -39,8 +39,7 @@ public:
   void draw();
   void drawCircle(float cx, float cy, float cz, float radius);
   void drawEllipse(float cx, float cy, float cz, float a, float b);
-  void drawArc(float cx, float cy, float cz, float radius, float from,
-               float to);
+  void drawArc(float cx, float cy, float cz, float radius, float from, float to);
   ~Context();
 
 private:

@@ -116,8 +116,7 @@ float *sglGetColorBufferPointer(void) {
 }
 
 bool sglIsValidOperation() {
-  return _contextManager->currentContext != nullptr &&
-         !_contextManager->currentContext->isDrawing;
+  return _contextManager->currentContext != nullptr && !_contextManager->currentContext->isDrawing;
 }
 
 //---------------------------------------------------------------------------
@@ -287,8 +286,7 @@ void sglLoadMatrix(const float *matrix) {
     return;
   }
 
-  memcpy(_contextManager->currentContext->currentMatrix, matrix,
-         16 * sizeof(float));
+  memcpy(_contextManager->currentContext->currentMatrix, matrix, 16 * sizeof(float));
 }
 
 void sglMultMatrix(const float *matrix) {
@@ -319,8 +317,7 @@ void sglScale(float scalex, float scaley, float scalez) {
     return;
   }
 
-  matrixScale(_contextManager->currentContext->currentMatrix,
-              {scalex, scaley, scalez, 1});
+  matrixScale(_contextManager->currentContext->currentMatrix, {scalex, scaley, scalez, 1});
 }
 
 void sglRotate2D(float angle, float centerx, float centery) {
