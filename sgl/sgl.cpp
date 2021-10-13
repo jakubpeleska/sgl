@@ -8,12 +8,13 @@
 //---------------------------------------------------------------------------
 
 #include "sgl.h"
+#include "ContextManager.h"
 
 //---------------------------------------------------------------------------
 // Global variables
 //---------------------------------------------------------------------------
 
-ContextManager* _contextManager = NULL;
+ContextManager* _contextManager = nullptr;
 
 /// Current error code.
 static sglEErrorCode _libStatus = SGL_NO_ERROR;
