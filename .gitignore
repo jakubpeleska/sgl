@@ -1,5 +1,9 @@
 Debug
 Release
+Deliveries
+CMakeFiles
 .vs
 *.tga
 *.neon
+*.o
+*.zip
