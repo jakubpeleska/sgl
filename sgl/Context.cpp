@@ -125,7 +125,7 @@ void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
   //	}
   //}
 
-  float step = 2 * M_PI / 40;
+  float step = M_PI / 20;
   Vertex last = transformVertex(_transformMatrix, {cx + 1 * a, cy, cz, 1});
   for (int i = 1; i <= 40; i++) {
     float angle = step * i;
@@ -137,7 +137,7 @@ void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
 
 void Context::drawArc(float cx, float cy, float cz, float radius, float from, float to) {
   updateTransformMatrix();
-  float step = abs(to - from) / 40;
+  float step = (to - from) / 40;
   Vertex last = transformVertex(_transformMatrix, {cx + (float)cos(from) * radius, cy + (float)sin(from) * radius, cz, 1});
   for (int i = 1; i <= 40; i++) {
     float angle = step * i + from;
