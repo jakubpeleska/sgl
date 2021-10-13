@@ -77,7 +77,6 @@
     <ClInclude Include="..\sgl\Context.h" />
     <ClInclude Include="..\sgl\ContextManager.h" />
     <ClInclude Include="..\sgl\sgl.h" />
-    <ClInclude Include="..\sgl\sglData.h" />
     <ClInclude Include="..\sgl\utils.h" />
     <ClInclude Include="..\timer.h" />
   </ItemGroup>

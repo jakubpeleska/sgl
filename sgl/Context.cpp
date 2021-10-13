@@ -8,13 +8,13 @@ Context::Context(int id, int width, int height) {
   colorBuffer = new float[3 * width * height];
   clearColor = {0, 0, 0, 1};
   depthBuffer = new float[width * height];
-  currentMatrix = new float[16];
   matrixMode = SGL_MODELVIEW;
   isDrawing = false;
   pointSize = 1;
   _viewport = {0, 0, width / 2, height / 2};
   _transStacks[0].push(new float[16]);
   _transStacks[1].push(new float[16]);
+  currentMatrix = _transStacks[matrixMode].top();
   _viewportMatrix = new float[16];
   _transformMatrix = new float[16];
 }
@@ -172,8 +172,6 @@ Context::~Context(void) {
   colorBuffer = nullptr;
   delete[] depthBuffer;
   depthBuffer = nullptr;
-  delete[] currentMatrix;
-  currentMatrix = nullptr;
   delete[] _viewportMatrix;
   _viewportMatrix = nullptr;
   delete[] _transformMatrix;
@@ -190,7 +188,7 @@ Context::~Context(void) {
 
 void Context::_transformVAO() {
   // Parallelization and vector operations possible here
-  for (int i = 0; i < VAO.size(); i++)
+  for (size_t i = 0; i < VAO.size(); i++)
     VAO[i] = transformVertex(_transformMatrix, VAO[i]);
 }
 
@@ -226,12 +224,12 @@ void Context::_drawLine(int x0, int y0, int x1, int y1) {
 
 void Context::_drawPoints() {
   if (pointSize == 1) {
-    for (int i = 0; i < VAO.size(); i++) {
+    for (size_t i = 0; i < VAO.size(); i++) {
       _drawPoint(VAO[i].x, VAO[i].y);
     }
   } else {
     int offset = pointSize / 2;
-    for (int i = 0; i < VAO.size(); i++) {
+    for (size_t i = 0; i < VAO.size(); i++) {
       for (int x = 0; x < pointSize; x++) {
         for (int y = 0; y < pointSize; y++) {
           _drawPoint(VAO[i].x + x - offset, VAO[i].y + y - offset);
