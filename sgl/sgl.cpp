@@ -335,8 +335,8 @@ void sglRotate2D(float angle, float centerx, float centery) {
   matrix[0] = matrix[5] = cosAlpha;
   matrix[1] = sinAlpha;
   matrix[4] = -sinAlpha;
-  matrix[12] = centerx * cosAlpha + centery * sinAlpha - centerx;
-  matrix[13] = -centerx * sinAlpha + centery * cosAlpha - centery;
+  matrix[12] = -centerx * cosAlpha + centery * sinAlpha + centerx;
+  matrix[13] = -centerx * sinAlpha - centery * cosAlpha + centery;
   matrix[10] = matrix[15] = 1;
   matrix[2] = matrix[3] = matrix[6] = matrix[7] = matrix[8] = matrix[9] =
       matrix[11] = matrix[14] = 0;
