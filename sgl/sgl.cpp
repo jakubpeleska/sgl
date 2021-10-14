@@ -269,6 +269,7 @@ void sglPopMatrix(void) {
   }
   delete[] s->top();
   s->pop();
+  sglLoadMatrix(s->top());
 }
 
 void sglLoadIdentity(void) {
@@ -295,11 +296,10 @@ void sglMultMatrix(const float *matrix) {
     return;
   }
 
-  float *newMatrix = new float[16];
+  float newMatrix [16];
   matrixMult(newMatrix, _contextManager->currentContext->currentMatrix, matrix);
 
   sglLoadMatrix(newMatrix);
-  delete[] newMatrix;
 }
 
 void sglTranslate(float x, float y, float z) {
@@ -307,8 +307,8 @@ void sglTranslate(float x, float y, float z) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
-
-  matrixTranslate(_contextManager->currentContext->currentMatrix, {x, y, z, 0});
+  Vertex v = { x, y, z, 0 };
+  matrixTranslate(_contextManager->currentContext->currentMatrix, &v);
 }
 
 void sglScale(float scalex, float scaley, float scalez) {
@@ -316,8 +316,8 @@ void sglScale(float scalex, float scaley, float scalez) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
-
-  matrixScale(_contextManager->currentContext->currentMatrix, {scalex, scaley, scalez, 1});
+  Vertex v = { scalex, scaley, scalez, 1 };
+  matrixScale(_contextManager->currentContext->currentMatrix, &v);
 }
 
 void sglRotate2D(float angle, float centerx, float centery) {
@@ -325,13 +325,13 @@ void sglRotate2D(float angle, float centerx, float centery) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
-  float *matrix = new float[16];
+  float matrix[16];
   float cosAlpha = cos(angle);
   float sinAlpha = sin(angle);
 
   matrix[0] = matrix[5] = cosAlpha;
-  matrix[1] = -sinAlpha;
-  matrix[4] = sinAlpha;
+  matrix[1] = sinAlpha;
+  matrix[4] = -sinAlpha;
   matrix[12] = centerx * cosAlpha + centery * sinAlpha - centerx;
   matrix[13] = -centerx * sinAlpha + centery * cosAlpha - centery;
   matrix[10] = matrix[15] = 1;
@@ -339,7 +339,6 @@ void sglRotate2D(float angle, float centerx, float centery) {
       matrix[11] = matrix[14] = 0;
 
   sglMultMatrix(matrix);
-  delete[] matrix;
 }
 
 void sglRotateY(float angle) {
@@ -352,8 +351,8 @@ void sglRotateY(float angle) {
   float sinAlpha = sin(angle);
 
   matrix[0] = matrix[10] = cosAlpha;
-  matrix[2] = -sinAlpha;
-  matrix[8] = sinAlpha;
+  matrix[2] = sinAlpha;
+  matrix[8] = -sinAlpha;
   matrix[5] = matrix[15] = 1;
   matrix[1] = matrix[3] = matrix[4] = matrix[6] = matrix[7] = matrix[9] =
       matrix[11] = matrix[12] = matrix[13] = matrix[14] = 0;
@@ -369,13 +368,15 @@ void sglOrtho(float left, float right, float bottom, float top, float near,
     return;
   }
 
+  float fmn = (far - near), tmb = (top - bottom), rml = (right - left);
+
   float *matrix = new float[16];
-  matrix[0] = 2 / (right - left);
-  matrix[5] = 2 / (top - bottom);
-  matrix[10] = -2 / (far - near);
-  matrix[12] = -(right + left) / (right - left);
-  matrix[13] = -(top + bottom) / (top - bottom);
-  matrix[14] = -(far + near) / (far - near);
+  matrix[0] = 2 / rml;
+  matrix[5] = 2 / tmb;
+  matrix[10] = -2 / fmn;
+  matrix[12] = -(right + left) / rml;
+  matrix[13] = -(top + bottom) / tmb;
+  matrix[14] = -(far + near) / fmn;
   matrix[15] = 1;
   matrix[1] = matrix[2] = matrix[3] = matrix[4] = matrix[6] = matrix[7] =
       matrix[8] = matrix[9] = matrix[11] = 0;
