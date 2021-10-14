@@ -28,7 +28,7 @@ struct Viewport {
 //---------------------------------------------------------------------------
 void loadIdentity(float *target);
 void matrixMult(float *target, const float *A, const float *B);
-Vertex transformVertex(const float *mat, const Vertex v);
-void matrixTranslate(float *target, Vertex t);
-void matrixScale(float *target, Vertex s);
+void transformVertex(const float *mat, Vertex* v);
+void matrixTranslate(float *target, Vertex* t);
+void matrixScale(float *target, Vertex* s);
 void matrixRotate(float *target, float angle, float cx, float cy);

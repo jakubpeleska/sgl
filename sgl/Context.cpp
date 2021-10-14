@@ -5,9 +5,9 @@ Context::Context(int id, int width, int height) {
   this->width = width;
   this->height = height;
   _bufferSize = width * height;
-  colorBuffer = new float[3 * width * height];
+  colorBuffer = new float[(int)(3 * width * height)];
   clearColor = {0, 0, 0, 1};
-  depthBuffer = new float[width * height];
+  depthBuffer = new float[(int)(width * height)];
   matrixMode = SGL_MODELVIEW;
   isDrawing = false;
   pointSize = 1;
@@ -17,6 +17,8 @@ Context::Context(int id, int width, int height) {
   currentMatrix = _transStacks[matrixMode].top();
   _viewportMatrix = new float[16];
   _transformMatrix = new float[16];
+  drawColor = { 0,0,0 };
+  drawingMode = SGL_POINTS;
 }
 
 void Context::draw() {
@@ -47,7 +49,9 @@ void Context::draw() {
 
 void Context::drawCircle(float cx, float cy, float cz, float radius) {
   updateTransformMatrix();
-  Vertex center = transformVertex(_transformMatrix, {cx, cy, cz, 1});
+
+  Vertex center = { cx, cy, cz, 1 };
+  transformVertex(_transformMatrix, &center);
   radius *=
       (float)sqrt((double)_transformMatrix[0] * (double)_transformMatrix[5] -
                   (double)_transformMatrix[1] * (double)_transformMatrix[4]);
@@ -111,10 +115,12 @@ void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
   //}
 
   float step = 2 * M_PI / 40;
-  Vertex last = transformVertex(_transformMatrix, {cx + 1 * a, cy, cz, 1});
+  Vertex last = { cx + 1 * a, cy, cz, 1 };
+  transformVertex(_transformMatrix, &last);
   for (int i = 1; i <= 40; i++) {
     float angle = step * i;
-    Vertex v = transformVertex(_transformMatrix, {cx + (float)cos(angle) * a, cy + (float)sin(angle) * b, cz, 1});
+    Vertex v = { cx + (float)cos(angle) * a, cy + (float)sin(angle) * b, cz, 1 };
+    transformVertex(_transformMatrix, &v);
     _drawLine(last.x, last.y, v.x, v.y);
     last = v;
   }
@@ -123,10 +129,12 @@ void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
 void Context::drawArc(float cx, float cy, float cz, float radius, float from, float to) {
   updateTransformMatrix();
   float step = abs(to - from) / 40;
-  Vertex last = transformVertex(_transformMatrix, {cx + (float)cos(from) * radius, cy + (float)sin(from) * radius, cz, 1});
+  Vertex last = { cx + (float)cos(from) * radius, cy + (float)sin(from) * radius, cz, 1 };
+  transformVertex(_transformMatrix, &last);
   for (int i = 1; i <= 40; i++) {
     float angle = step * i + from;
-    Vertex v = transformVertex(_transformMatrix,{cx + (float)cos(angle) * radius, cy + (float)sin(angle) * radius, cz, 1});
+    Vertex v = { cx + (float)cos(angle) * radius, cy + (float)sin(angle) * radius, cz, 1 };
+    transformVertex(_transformMatrix, &v);
     _drawLine(last.x, last.y, v.x, v.y);
     last = v;
   }
@@ -181,7 +189,7 @@ Context::~Context(void) {
 void Context::_transformVAO() {
   // Parallelization and vector operations possible here
   for (size_t i = 0; i < VAO.size(); i++)
-    VAO[i] = transformVertex(_transformMatrix, VAO[i]);
+    transformVertex(_transformMatrix, &VAO[i]);
 }
 
 void Context::_drawPoint(int x, int y) {
@@ -254,10 +262,14 @@ void Context::_drawLineLoop() {
 }
 
 void Context::_draw4Points(int x, int y, float cx, float cy, float cz) {
-  Vertex v1 = transformVertex(_transformMatrix, {cx + x, cy + y, cz, 1});
-  Vertex v2 = transformVertex(_transformMatrix, {cx - x, cy + y, cz, 1});
-  Vertex v3 = transformVertex(_transformMatrix, {cx + x, cy - y, cz, 1});
-  Vertex v4 = transformVertex(_transformMatrix, {cx - x, cy - y, cz, 1});
+  Vertex v1 = { cx + x, cy + y, cz, 1 }; 
+  Vertex v2 = { cx - x, cy + y, cz, 1 };
+  Vertex v3 = { cx + x, cy - y, cz, 1 };
+  Vertex v4 = { cx - x, cy - y, cz, 1 };
+  transformVertex(_transformMatrix, &v1);
+  transformVertex(_transformMatrix, &v2);
+  transformVertex(_transformMatrix, &v3);
+  transformVertex(_transformMatrix, &v4);
   _drawPoint(v1.x, v1.y);
   _drawPoint(v2.x, v2.y);
   _drawPoint(v3.x, v3.y);
