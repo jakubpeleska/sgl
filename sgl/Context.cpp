@@ -55,7 +55,7 @@ void Context::drawCircle(float cx, float cy, float cz, float radius) {
   radius *=
       (float)sqrt((double)_transformMatrix[0] * (double)_transformMatrix[5] -
                   (double)_transformMatrix[1] * (double)_transformMatrix[4]);
-  int p = -radius;
+  /*int p = -radius;
   int x = radius;
   int y = 0;
   while (x >= y)
@@ -68,6 +68,22 @@ void Context::drawCircle(float cx, float cy, float cz, float radius) {
       x--;
       p -= x << 1;
     }
+  }*/
+
+
+  float _x = 0, _y = radius;
+  float p = 3.0f - 2.0f * radius;
+  float fourX = 0, fourY = 4 * radius;
+  while (_x <= _y) {
+    _draw8Points(_x, _y, center.x, center.y);
+    if (p > 0) {
+      p -= fourY + 4;
+      fourY -= 4;
+      _y -= 1;
+    }
+    p += fourX + 6;
+    fourX += 4;
+    _x += 1;
   }
 }
 
