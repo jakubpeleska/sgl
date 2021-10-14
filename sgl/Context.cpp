@@ -85,6 +85,21 @@ void Context::drawCircle(float cx, float cy, float cz, float radius) {
     fourX += 4;
     _x += 1;
   }
+
+  //float _x = 0, _y = radius;
+  //float p = 3.0f - 2.0f * radius;
+  //float fourX = 0, fourY = 4 * radius;
+  //while (_x <= _y) {
+  //  _draw8Points(_x, _y, center.x, center.y);
+  //  if (p > 0) {
+  //    p -= fourY + 4;
+  //    fourY -= 4;
+  //    _y -= 1;
+  //  }
+  //  p += fourX + 6;
+  //  fourX += 4;
+  //  _x += 1;
+  //}
 }
 
 void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
