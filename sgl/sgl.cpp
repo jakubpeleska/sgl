@@ -9,6 +9,7 @@
 #include <cfloat>
 #include <cstring>
 #include <iostream>
+#include <cmath>
 
 #include "ContextManager.h"
 #include "sgl.h"
@@ -250,10 +251,12 @@ void sglPushMatrix(void) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
-  float *duplicate = new float[16];
+  float* duplicate = new float[16];
   memcpy(duplicate, _contextManager->currentContext->currentMatrix,
-         16 * sizeof(float));
-  _contextManager->currentContext->getCurrentStack()->push(duplicate);
+    16 * sizeof(float));
+  std::stack<float*>* s = _contextManager->currentContext->getCurrentStack();
+  s->push(duplicate);
+  _contextManager->currentContext->currentMatrix = s->top();
 }
 
 void sglPopMatrix(void) {
@@ -262,14 +265,14 @@ void sglPopMatrix(void) {
     return;
   }
 
-  std::stack<float *> *s = _contextManager->currentContext->getCurrentStack();
+  std::stack<float*>* s = _contextManager->currentContext->getCurrentStack();
   if (s->size() <= 1) {
     setErrCode(SGL_STACK_UNDERFLOW);
     return;
   }
   delete[] s->top();
   s->pop();
-  sglLoadMatrix(s->top());
+  _contextManager->currentContext->currentMatrix = s->top();
 }
 
 void sglLoadIdentity(void) {
@@ -346,7 +349,7 @@ void sglRotateY(float angle) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
-  float *matrix = new float[16];
+  float matrix[16];
   float cosAlpha = cos(angle);
   float sinAlpha = sin(angle);
 
@@ -355,10 +358,9 @@ void sglRotateY(float angle) {
   matrix[8] = -sinAlpha;
   matrix[5] = matrix[15] = 1;
   matrix[1] = matrix[3] = matrix[4] = matrix[6] = matrix[7] = matrix[9] =
-      matrix[11] = matrix[12] = matrix[13] = matrix[14] = 0;
+    matrix[11] = matrix[12] = matrix[13] = matrix[14] = 0;
 
   sglMultMatrix(matrix);
-  delete[] matrix;
 }
 
 void sglOrtho(float left, float right, float bottom, float top, float near,
@@ -370,7 +372,7 @@ void sglOrtho(float left, float right, float bottom, float top, float near,
 
   float fmn = (far - near), tmb = (top - bottom), rml = (right - left);
 
-  float *matrix = new float[16];
+  float matrix[16];
   matrix[0] = 2 / rml;
   matrix[5] = 2 / tmb;
   matrix[10] = -2 / fmn;
@@ -382,7 +384,6 @@ void sglOrtho(float left, float right, float bottom, float top, float near,
       matrix[8] = matrix[9] = matrix[11] = 0;
 
   sglMultMatrix(matrix);
-  delete[] matrix;
 }
 
 void sglFrustum(float left, float right, float bottom, float top, float near,
@@ -392,7 +393,7 @@ void sglFrustum(float left, float right, float bottom, float top, float near,
     return;
   }
 
-  float *matrix = new float[16];
+  float matrix[16];
   matrix[0] = 2 * near / (right - left);
   matrix[5] = 2 * near / (top - bottom);
   matrix[10] = -(far + near) / (far - near);
@@ -404,7 +405,6 @@ void sglFrustum(float left, float right, float bottom, float top, float near,
       matrix[12] = matrix[13] = matrix[15] = 0;
 
   sglMultMatrix(matrix);
-  delete[] matrix;
 }
 
 void sglViewport(int x, int y, int width, int height) {

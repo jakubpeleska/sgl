@@ -1,7 +1,6 @@
 #include "utils.h"
 
 #include <cstring>
-#include <iostream>
 
 #define MATRIX_LINE_SIZE 4
 
@@ -12,16 +11,6 @@ void loadIdentity(float *target) {
 
 void matrixMult(float *target, const float *C, const float *M) {
   float sum;
-  /*for (int col = 0; col < MATRIX_LINE_SIZE; col += 1) {
-    for (int row = 0; row < MATRIX_LINE_SIZE; row += 1) {
-      sum = 0;
-      for (int c = 0; c < MATRIX_LINE_SIZE; c += 1) {
-        sum += C[row + c * MATRIX_LINE_SIZE] * M[col * MATRIX_LINE_SIZE + c];
-      }
-      target[row * MATRIX_LINE_SIZE + col] = sum;
-    }
-  }*/
-
   for (int col = 0; col < MATRIX_LINE_SIZE; col += 1) {
       for (int row = 0; row < MATRIX_LINE_SIZE; row += 1) {
           sum = 0;
@@ -52,7 +41,7 @@ void matrixTranslate(float *target, Vertex* t) {
 
 void matrixScale(float *target, Vertex* s) {
 
-  for (int i = 0; i < MATRIX_LINE_SIZE; i += 1) {
+  for (int i = 0; i < 3; i += 1) {
     target[i] *= s->x;
     target[i + 4] *= s->y;
     target[i + 8] *= s->z;

@@ -4,6 +4,7 @@ Deliveries
 CMakeFiles
 .vs
 *.tga
+*.png
 *.neon
 *.o
 *.zip

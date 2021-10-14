@@ -1,3 +1,7 @@
+#define _USE_MATH_DEFINES
+
+#include <cstring>
+#include <cmath>
 #include "Context.h"
 
 Context::Context(int id, int width, int height) {
@@ -55,7 +59,7 @@ void Context::drawCircle(float cx, float cy, float cz, float radius) {
   radius *=
       (float)sqrt((double)_transformMatrix[0] * (double)_transformMatrix[5] -
                   (double)_transformMatrix[1] * (double)_transformMatrix[4]);
-  /*int p = -radius;
+  int p = -radius;
   int x = radius;
   int y = 0;
   while (x >= y)
@@ -68,37 +72,37 @@ void Context::drawCircle(float cx, float cy, float cz, float radius) {
       x--;
       p -= x << 1;
     }
-  }*/
-
-
-  float _x = 0, _y = radius;
-  float p = 3.0f - 2.0f * radius;
-  float fourX = 0, fourY = 4 * radius;
-  while (_x <= _y) {
-    _draw8Points(_x, _y, center.x, center.y);
-    if (p > 0) {
-      p -= fourY + 4;
-      fourY -= 4;
-      _y -= 1;
-    }
-    p += fourX + 6;
-    fourX += 4;
-    _x += 1;
   }
+
+
+  //int _x = 0, _y = TO_INT(radius);
+  //int p = TO_INT( radius - 1);
+  //int deltaX = 3, deltaY = TO_INT(2 * radius - 2);
+  //while (_x <= _y) {
+  //  _draw8Points(_x, _y, center.x, center.y);
+  //  if (p >= 0) {
+  //    p -= deltaY;
+  //    deltaY -= 2;
+  //    _y--;
+  //  }
+  //  p += deltaX;
+  //  deltaX += 2;
+  //  _x++;
+  //}
 
   //float _x = 0, _y = radius;
   //float p = 3.0f - 2.0f * radius;
   //float fourX = 0, fourY = 4 * radius;
   //while (_x <= _y) {
   //  _draw8Points(_x, _y, center.x, center.y);
+  //  p += fourX + 6;
+  //  fourX += 4;
+  //  _x += 1;
   //  if (p > 0) {
   //    p -= fourY + 4;
   //    fourY -= 4;
   //    _y -= 1;
   //  }
-  //  p += fourX + 6;
-  //  fourX += 4;
-  //  _x += 1;
   //}
 }
 
@@ -159,7 +163,7 @@ void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
 
 void Context::drawArc(float cx, float cy, float cz, float radius, float from, float to) {
   updateTransformMatrix();
-  float step = abs(to - from) / 40;
+  float step = fabs(to - from) / 40.0;
   Vertex last = { cx + (float)cos(from) * radius, cy + (float)sin(from) * radius, cz, 1 };
   transformVertex(_transformMatrix, &last);
   for (int i = 1; i <= 40; i++) {
@@ -172,10 +176,9 @@ void Context::drawArc(float cx, float cy, float cz, float radius, float from, fl
 }
 
 void Context::updateTransformMatrix() {
-  float *temp = new float[16];
+  float temp[16];
   matrixMult(temp, _viewportMatrix, _transStacks[1].top());
   matrixMult(_transformMatrix, temp, _transStacks[0].top());
-  delete[] temp;
 }
 
 std::stack<float *> *Context::getCurrentStack() {
@@ -227,9 +230,7 @@ void Context::_drawPoint(int x, int y) {
   const int index = (width * y + x) * 3;
   if (index < 0 || index >= _bufferSize * 3)
     return;
-  colorBuffer[index] = drawColor.r;
-  colorBuffer[index + 1] = drawColor.g;
-  colorBuffer[index + 2] = drawColor.b;
+  memcpy(colorBuffer + index, &drawColor, 12);
 }
 
 void Context::_drawLine(int x0, int y0, int x1, int y1) {
