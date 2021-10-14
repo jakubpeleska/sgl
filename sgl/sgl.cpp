@@ -269,6 +269,7 @@ void sglPopMatrix(void) {
   }
   delete[] s->top();
   s->pop();
+  sglLoadMatrix(s->top());
 }
 
 void sglLoadIdentity(void) {
@@ -324,7 +325,7 @@ void sglRotate2D(float angle, float centerx, float centery) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
-  float *matrix = new float[16];
+  float matrix[16];
   float cosAlpha = cos(angle);
   float sinAlpha = sin(angle);
 
@@ -338,7 +339,6 @@ void sglRotate2D(float angle, float centerx, float centery) {
       matrix[11] = matrix[14] = 0;
 
   sglMultMatrix(matrix);
-  delete[] matrix;
 }
 
 void sglRotateY(float angle) {

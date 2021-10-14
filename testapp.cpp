@@ -9,8 +9,8 @@
 #define _CRT_SECURE_NO_WARNINGS
 /// uncomment the tests you wish to run
 // #define USE_GUI
-#define TEST0
-//#define TEST1
+//#define TEST0
+#define TEST1
 //#define TEST2
 //#define TEST3
 //#define TEST4
@@ -559,14 +559,14 @@ void DrawTestScene1B(void)
   sglEnd();
 
   // BOX
-  sglColor3f(1,1,1);
+  sglColor3f(1, 1, 1);
   box();
 
   sglColor3f(0,1,0);
   sglTranslate(-3,0,0);
   box();
 
-  sglColor3f(1,0,0);
+  sglColor3f(1, 0, 0);
   sglTranslate(-3,0,0);
   sglRotate2D(M_PI*1/8,0,0);
   box();
@@ -639,7 +639,7 @@ void DrawTestScene1B(void)
   sglRotate2D(M_PI*1/8,0,0);
   sglScale(0.5,2,1);
   sglEllipse(0,0,0,1.5,0.7);
-
+  
   colorbuffer = (float*)sglGetColorBufferPointer();
 }
 
