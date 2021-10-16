@@ -299,24 +299,36 @@ void Context::_drawPoint(int x, int y) {
 }
 
 void Context::_drawLine(int x0, int y0, int x1, int y1) {
-  int deltaX = abs(x1 - x0), deltaY = -abs(y1 - y0);
+  int deltaX = abs(x1 - x0)*2, deltaY = abs(y1 - y0)*2;
   int signX = x0 < x1 ? 1 : -1, signY = y0 < y1 ? 1 : -1;
-  int p = deltaX + deltaY;
-  int p_2;
+  
   int x = x0, y = y0;
-
-  while (x != x1 || y != y1) {
-    _drawPoint(x, y);
-    p_2 = p << 1;
-    if (p_2 >= deltaY) {
-      x += signX;
-      p += deltaY;
-    }
-    if (p_2 <= deltaX) {
+  if (deltaX < deltaY) {
+    int p = deltaX - abs(y1 - y0);
+    while (y != y1) {
+      _drawPoint(x, y);
       y += signY;
+      if (p >= 0) {
+        p -= deltaY;
+        x += signX;
+      }
       p += deltaX;
     }
   }
+  else {
+    int p = deltaY - abs(x1 - x0);
+    while (x != x1) {
+      _drawPoint(x, y);
+      x += signX;
+      if (p >= 0) {
+        p -= deltaX;
+        y += signY;
+      }
+      p += deltaY;
+    }
+  }
+
+  
 }
 
 void Context::_drawPoints() {
