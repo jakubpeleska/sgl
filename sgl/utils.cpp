@@ -1,6 +1,9 @@
 #include "utils.h"
 
 #include <cstring>
+#include <cmath>
+#include <iostream>
+
 
 #define MATRIX_LINE_SIZE 4
 
@@ -49,3 +52,23 @@ void matrixScale(float *target, Vertex* s) {
 }
 
 void matrixRotate(float *target, float angle, float cx, float cy) {}
+
+
+bool checkFidelityToArc(float fi, float r, int x, int y) {
+    // use thales's theorem to compute an angle from the x axis to the point on the circle
+    float b = sqrt(pow(2, x - r) + y * y);
+    //std::cout << b << ", r " << r << ", b/2r " << b / (2 * r) << std::endl;
+    float alpha = acos(b / (2 * r));
+    float pi = acos(0.0) * 2;
+    // by using the properties of the isosceles triangle, the seocnd angle equals to alpha and the angle we are looking for is 
+    // pi - alpha - alpha by the properties of an triangle
+    float theta = pi - 2 * alpha;
+    //std::cout << "x " << x << ", y " << y << ", r " << r << std::endl;
+    if (y < 0)
+        theta = 2 * pi - theta;
+
+    std::cout << "theta " << theta / pi * 180 << ", fi " << fi/pi*180 << ", alpha " << alpha / pi * 180 << std::endl;
+    if (theta <= fi)
+        return true;
+    return false;
+}

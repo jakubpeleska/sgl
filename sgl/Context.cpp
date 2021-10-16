@@ -3,7 +3,7 @@
 #include <cstring>
 #include <cmath>
 #include "Context.h"
-
+#include <iostream>
 Context::Context(int id, int width, int height) {
   this->id = id;
   this->width = width;
@@ -90,20 +90,20 @@ void Context::drawCircle(float cx, float cy, float cz, float radius) {
   //  _x++;
   //}
 
-  //float _x = 0, _y = radius;
-  //float p = 3.0f - 2.0f * radius;
-  //float fourX = 0, fourY = 4 * radius;
-  //while (_x <= _y) {
-  //  _draw8Points(_x, _y, center.x, center.y);
-  //  p += fourX + 6;
-  //  fourX += 4;
-  //  _x += 1;
-  //  if (p > 0) {
-  //    p -= fourY + 4;
-  //    fourY -= 4;
-  //    _y -= 1;
-  //  }
-  //}
+  /*float x = 0, y = radius;
+  float p = 3.0f - 2.0f * radius;
+  float fourX = 0, fourY = 4 * radius;
+  while (x <= y) {
+    _draw8Points(x, y, center.x, center.y);
+    p += fourX + 6;
+    fourX += 4;
+    x += 1;
+    if (p > 0) {
+      p -= fourY + 4;
+      fourY -= 4;
+      y -= 1;
+    }
+  }*/
 }
 
 void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
@@ -162,7 +162,7 @@ void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
 }
 
 void Context::drawArc(float cx, float cy, float cz, float radius, float from, float to) {
-  updateTransformMatrix();
+  /*updateTransformMatrix();
   float step = fabs(to - from) / 40.0;
   Vertex last = { cx + (float)cos(from) * radius, cy + (float)sin(from) * radius, cz, 1 };
   transformVertex(_transformMatrix, &last);
@@ -172,7 +172,69 @@ void Context::drawArc(float cx, float cy, float cz, float radius, float from, fl
     transformVertex(_transformMatrix, &v);
     _drawLine(last.x, last.y, v.x, v.y);
     last = v;
+  }*/
+
+  updateTransformMatrix();
+  float cnt = 20.0 * fabs(to - from) / acos(-1); // == 40 * fabs(to - from) / 2 * PI;
+  float step = fabs(from - to) / cnt;
+  Vertex last = { cx + (float)cos(from) * radius, cy + (float)sin(from) * radius, cz, 1 };
+  transformVertex(_transformMatrix, &last);
+  for (int i = 1; i <= ceil(cnt); i+=1) {
+    float angle = step * i + from;
+    Vertex v = { cx + (float)cos(angle) * radius, cy + (float)sin(angle) * radius, cz, 1 };
+    transformVertex(_transformMatrix, &v);
+    _drawLine(last.x, last.y, v.x, v.y);
+    last = v;
   }
+    
+    /*float fi = to - from;
+    float cosF = cos(from);
+    float sinF = sin(from);
+    updateTransformMatrix();
+    std::cout << from << " " << to * 90 / acos(0) << " " << fi << std::endl;
+    Vertex center = { cx, cy, cz, 1 };
+    transformVertex(_transformMatrix, &center);
+    radius *=
+        (float)sqrt((double)_transformMatrix[0] * (double)_transformMatrix[5] -
+            (double)_transformMatrix[1] * (double)_transformMatrix[4]);
+    int p = -radius;
+    int x = radius;
+    int y = 0;
+    while (x >= y)
+    {
+        if (checkFidelityToArc(fi, radius, x, y)) {
+            _drawPoint(center.x + (x*cosF - y*sinF), center.y + (x*sinF + y*cosF));
+        }
+        if (checkFidelityToArc(fi, radius, x, -y)) {
+            _drawPoint(center.x + (x * cosF - y * sinF), center.y - (x * sinF + y * cosF));
+        }
+        if (checkFidelityToArc(fi, radius, -x, y)) {
+            _drawPoint(center.x - (x * cosF - y * sinF), center.y + (x * sinF + y * cosF));
+        }
+        if (checkFidelityToArc(fi, radius, -x, -y)) {
+            _drawPoint(center.x - (x * cosF - y * sinF), center.y - (x * sinF + y * cosF));
+        }
+        if (checkFidelityToArc(fi, radius, y, x)) {
+            _drawPoint(center.x + (x * sinF + y * cosF), center.y + (x * cosF - y * sinF));
+        }
+        if (checkFidelityToArc(fi, radius, -y, x)) {
+            _drawPoint(center.x - (x * sinF + y * cosF), center.y + (x * cosF - y * sinF));
+        }
+        if (checkFidelityToArc(fi, radius, y, -x)) {
+            _drawPoint(center.x + (x * sinF + y * cosF), center.y - (x * cosF - y * sinF));
+        }
+        if (checkFidelityToArc(fi, radius, -y, -x)) {
+            _drawPoint(center.x - (x * sinF + y * cosF), center.y - (x * cosF - y * sinF));
+        }
+
+        p += (y << 1) + 1;
+        y++;
+        if (p >= 0)
+        {
+            x--;
+            p -= x << 1;
+        }
+    }*/
 }
 
 void Context::updateTransformMatrix() {

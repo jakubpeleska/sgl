@@ -32,3 +32,12 @@ void transformVertex(const float *mat, Vertex* v);
 void matrixTranslate(float *target, Vertex* t);
 void matrixScale(float *target, Vertex* s);
 void matrixRotate(float *target, float angle, float cx, float cy);
+/// <summary>
+/// Use the Thales's theorem to indicate whether a point lies on the arc or not.
+/// </summary>
+/// <param name="fi">Angle that indicates the maximum angle of the arc.</param>
+/// <param name="r">Radius of the arc</param>
+/// <param name="x">X coordinate of the checked point</param>
+/// <param name="y">Y coordinate of the checked pint</param>
+/// <returns></returns>
+bool checkFidelityToArc(float fi, float r, int x, int y);
