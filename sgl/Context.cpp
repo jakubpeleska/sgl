@@ -175,7 +175,7 @@ void Context::drawArc(float cx, float cy, float cz, float radius, float from, fl
   }*/
 
   updateTransformMatrix();
-  float cnt = 20.0 * fabs(to - from) / acos(-1); // == 40 * fabs(to - from) / 2 * PI;
+  float cnt = 20.0 * fabs(to - from) / M_PI; // == 40 * fabs(to - from) / 2 * PI;
   float step = fabs(from - to) / cnt;
   Vertex last = { cx + (float)cos(from) * radius, cy + (float)sin(from) * radius, cz, 1 };
   transformVertex(_transformMatrix, &last);
