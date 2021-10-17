@@ -148,18 +148,20 @@ void Context::drawArc(float cx, float cy, float cz, float radius, float from, fl
   updateTransformMatrix();
   float step = M_PI / 20.0;
   float angle = from;
-  Vertex last = { cx + (float)cos(from) * radius, cy + (float)sin(from) * radius, cz, 1 };
+  Vertex last = { cx + (float)cos(from) * radius, cy + (float)sin(from) * radius, cz, 1 }, v;
   transformVertex(_transformMatrix, &last);
-  while(angle < to) {
+  while (angle < to) {
     angle += step;
-    Vertex v = { cx + (float)cos(angle) * radius, cy + (float)sin(angle) * radius, cz, 1 };
+    v = { cx + (float)cos(angle) * radius, cy + (float)sin(angle) * radius, cz, 1 };
     transformVertex(_transformMatrix, &v);
     _drawLine(last.x, last.y, v.x, v.y);
     last = v;
   }
-  Vertex v = { cx + (float)cos(to) * radius, cy + (float)sin(to) * radius, cz, 1 };
+  v = { cx + (float)cos(to) * radius, cy + (float)sin(to) * radius, cz, 1 };
   transformVertex(_transformMatrix, &v);
   _drawLine(last.x, last.y, v.x, v.y);
+
+
     
     /*float fi = to - from;
     float cosF = cos(from);
