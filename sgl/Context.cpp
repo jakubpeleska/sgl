@@ -378,7 +378,7 @@ void Context::normalize(Vertex &v) {
   v.z /= size;
 }
 
-void Context::fromHommogenous(Vertex &v) {
+void Context::fromHomogeneous(Vertex &v) {
   if (v.w == 1 || v.w == 0)
     return;
   v.x /= v.w;
