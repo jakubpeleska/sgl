@@ -68,8 +68,9 @@ public:
   void drawEllipse(float cx, float cy, float cz, float a, float b);
 
   /// <summary>
-  /// Draws a circular arc which is in position set by the center and its radius.
-  /// The length of teh arc is set by the radius and angles whic set from which angle to which angle the arc will be drawn.
+  /// Draws a circular arc which is in the position set by the center and its radius.
+  /// The length of the arc is set by the radius and angles which set from which angle to which angle the arc will be drawn.
+  /// If the to angle is smaller than from angle arc is drawn clockwise otherwise is drawn counterclockwise.
   /// </summary>
   /// <param name="cx">X coordinate of the center</param>
   /// <param name="cy">Y coordinate of the center</param>

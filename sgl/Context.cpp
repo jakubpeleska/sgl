@@ -80,47 +80,6 @@ void Context::drawCircle(float cx, float cy, float cz, float radius) {
 
 void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
   updateTransformMatrix();
-  // float aSqr2 = 2 * a * a;
-  // float bSqr2 = 2 * b * b;
-  // float x = a, y = 0;
-  // float deltaX = b * b * (1 - 2 * a);
-  // float deltaY = a * a;
-  // float p = 0;
-  // float limitX = bSqr2 * a;
-  // float limitY = 0;
-  // while (limitX >= limitY) {
-  //	_draw4Points(x, y, cx, cy, cz);
-  //	y++;
-  //	limitY += aSqr2;
-  //	p += deltaY;
-  //	deltaY += aSqr2;
-  //	if (2 * p + deltaX > 0) {
-  //		x--;
-  //		limitX -= bSqr2;
-  //		p += deltaX;
-  //		deltaX += bSqr2;
-  //	}
-  //}
-  // x = 0, y = b;
-  // deltaX = b * b;
-  // deltaY = a * a * (1 - 2 * b);
-  // p = 0;
-  // limitX = 0;
-  // limitY = aSqr2 * b;
-  // while (limitX <= limitY) {
-  //	_draw4Points(x, y, cx, cy, cz);
-  //	x++;
-  //	limitX += bSqr2;
-  //	p += deltaX;
-  //	deltaX += bSqr2;
-  //	if (2 * p + deltaY > 0) {
-  //		y--;
-  //		limitY -= aSqr2;
-  //		p += deltaY;
-  //		deltaY += aSqr2;
-  //	}
-  //}
-
   float step = 2 * M_PI / 40;
   Vertex last = { cx + 1 * a, cy, cz, 1 };
   transformVertex(_transformMatrix, &last);
@@ -134,84 +93,35 @@ void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
 }
 
 void Context::drawArc(float cx, float cy, float cz, float radius, float from, float to) {
-  /*updateTransformMatrix();
-  float step = fabs(to - from) / 40.0;
-  Vertex last = { cx + (float)cos(from) * radius, cy + (float)sin(from) * radius, cz, 1 };
-  transformVertex(_transformMatrix, &last);
-  for (int i = 1; i <= 40; i++) {
-    float angle = step * i + from;
-    Vertex v = { cx + (float)cos(angle) * radius, cy + (float)sin(angle) * radius, cz, 1 };
-    transformVertex(_transformMatrix, &v);
-    _drawLine(last.x, last.y, v.x, v.y);
-    last = v;
-  }*/
-
+  if(fabs(from-to) >= 2*M_PI){
+    drawEllipse(cx, cy, cz, radius, radius);
+  }
   updateTransformMatrix();
-  float step = M_PI / 20.0;
   float angle = from;
   Vertex last = { cx + (float)cos(from) * radius, cy + (float)sin(from) * radius, cz, 1 }, v;
   transformVertex(_transformMatrix, &last);
-  while (angle < to) {
-    angle += step;
-    v = { cx + (float)cos(angle) * radius, cy + (float)sin(angle) * radius, cz, 1 };
-    transformVertex(_transformMatrix, &v);
-    _drawLine(last.x, last.y, v.x, v.y);
-    last = v;
+  if(to < from) {
+    float step = -M_PI / 20.0;
+    while (angle > to) {
+      angle += step;
+      v = { cx + (float)cos(angle) * radius, cy + (float)sin(angle) * radius, cz, 1 };
+      transformVertex(_transformMatrix, &v);
+      _drawLine(last.x, last.y, v.x, v.y);
+      last = v;
+    }
+  } else {
+    float step = M_PI / 20.0;
+    while (angle < to) {
+      angle += step;
+      v = { cx + (float)cos(angle) * radius, cy + (float)sin(angle) * radius, cz, 1 };
+      transformVertex(_transformMatrix, &v);
+      _drawLine(last.x, last.y, v.x, v.y);
+      last = v;
+    }
   }
   v = { cx + (float)cos(to) * radius, cy + (float)sin(to) * radius, cz, 1 };
   transformVertex(_transformMatrix, &v);
   _drawLine(last.x, last.y, v.x, v.y);
-
-
-    
-    /*float fi = to - from;
-    float cosF = cos(from);
-    float sinF = sin(from);
-    updateTransformMatrix();
-    std::cout << from << " " << to * 90 / acos(0) << " " << fi << std::endl;
-    Vertex center = { cx, cy, cz, 1 };
-    transformVertex(_transformMatrix, &center);
-    radius *=
-        (float)sqrt((double)_transformMatrix[0] * (double)_transformMatrix[5] -
-            (double)_transformMatrix[1] * (double)_transformMatrix[4]);
-    int p = -radius;
-    int x = radius;
-    int y = 0;
-    while (x >= y)
-    {
-        if (checkFidelityToArc(fi, radius, x, y)) {
-            _drawPoint(center.x + (x*cosF - y*sinF), center.y + (x*sinF + y*cosF));
-        }
-        if (checkFidelityToArc(fi, radius, x, -y)) {
-            _drawPoint(center.x + (x * cosF - y * sinF), center.y - (x * sinF + y * cosF));
-        }
-        if (checkFidelityToArc(fi, radius, -x, y)) {
-            _drawPoint(center.x - (x * cosF - y * sinF), center.y + (x * sinF + y * cosF));
-        }
-        if (checkFidelityToArc(fi, radius, -x, -y)) {
-            _drawPoint(center.x - (x * cosF - y * sinF), center.y - (x * sinF + y * cosF));
-        }
-        if (checkFidelityToArc(fi, radius, y, x)) {
-            _drawPoint(center.x + (x * sinF + y * cosF), center.y + (x * cosF - y * sinF));
-        }
-        if (checkFidelityToArc(fi, radius, -y, x)) {
-            _drawPoint(center.x - (x * sinF + y * cosF), center.y + (x * cosF - y * sinF));
-        }
-        if (checkFidelityToArc(fi, radius, y, -x)) {
-            _drawPoint(center.x + (x * sinF + y * cosF), center.y - (x * cosF - y * sinF));
-        }
-        if (checkFidelityToArc(fi, radius, -y, -x)) {
-            _drawPoint(center.x - (x * sinF + y * cosF), center.y - (x * cosF - y * sinF));
-        }
-
-        p += (y << 1) + 1;
-        y++;
-        if (p >= 0)
-        {
-            x--;
-            p -= x << 1;
-        }
-    }*/
 }
 
 void Context::updateTransformMatrix() {
