@@ -20,6 +20,7 @@ Context::Context(int id, int width, int height) {
   _transStacks[1].push(new float[16]);
   currentMatrix = _transStacks[matrixMode].top();
   _viewportMatrix = new float[16];
+  transformChanged = true;
   _transformMatrix = new float[16];
   drawColor = { 0,0,0 };
   drawingMode = SGL_POINTS;
@@ -214,9 +215,11 @@ void Context::drawArc(float cx, float cy, float cz, float radius, float from, fl
 }
 
 void Context::updateTransformMatrix() {
+  if (!transformChanged) return;
   float temp[16];
   matrixMult(temp, _viewportMatrix, _transStacks[1].top());
   matrixMult(_transformMatrix, temp, _transStacks[0].top());
+  transformChanged = false;
 }
 
 std::stack<float *> *Context::getCurrentStack() {

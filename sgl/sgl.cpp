@@ -289,7 +289,7 @@ void sglLoadMatrix(const float *matrix) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
-
+  _contextManager->currentContext->transformChanged = true;
   memcpy(_contextManager->currentContext->currentMatrix, matrix, 16 * sizeof(float));
 }
 
@@ -298,7 +298,7 @@ void sglMultMatrix(const float *matrix) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
-
+  _contextManager->currentContext->transformChanged = true;
   float newMatrix [16];
   matrixMult(newMatrix, _contextManager->currentContext->currentMatrix, matrix);
 
@@ -310,6 +310,7 @@ void sglTranslate(float x, float y, float z) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
+  _contextManager->currentContext->transformChanged = true;
   Vertex v = { x, y, z, 0 };
   matrixTranslate(_contextManager->currentContext->currentMatrix, &v);
 }
@@ -319,6 +320,7 @@ void sglScale(float scalex, float scaley, float scalez) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
+  _contextManager->currentContext->transformChanged = true;
   Vertex v = { scalex, scaley, scalez, 1 };
   matrixScale(_contextManager->currentContext->currentMatrix, &v);
 }
@@ -349,6 +351,8 @@ void sglRotateY(float angle) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
+  _contextManager->currentContext->transformChanged = true;
+
   float matrix[16];
   float cosAlpha = cos(angle);
   float sinAlpha = sin(angle);
@@ -369,6 +373,7 @@ void sglOrtho(float left, float right, float bottom, float top, float near,
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
+  _contextManager->currentContext->transformChanged = true;
 
   float fmn = (far - near), tmb = (top - bottom), rml = (right - left);
 
@@ -392,6 +397,7 @@ void sglFrustum(float left, float right, float bottom, float top, float near,
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
+  _contextManager->currentContext->transformChanged = true;
 
   float matrix[16];
   matrix[0] = 2 * near / (right - left);
@@ -416,6 +422,7 @@ void sglViewport(int x, int y, int width, int height) {
     setErrCode(SGL_INVALID_VALUE);
     return;
   }
+  _contextManager->currentContext->transformChanged = true;
   _contextManager->currentContext->setViewportTransform(x, y, width, height);
 }
 

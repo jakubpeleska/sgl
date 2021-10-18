@@ -28,6 +28,7 @@ public:
   // Transformation properties
   sglEMatrixMode matrixMode;
   float *currentMatrix;
+  bool transformChanged;
   void updateTransformMatrix();
   std::stack<float *> *getCurrentStack();
   void setViewportTransform(int x, int y, int width, int height);
