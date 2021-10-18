@@ -1338,7 +1338,7 @@ int main(int argc, char **argv)
   NFFStore nffstore;
 
   /// read in the NFF file
-  const char *scenename = "cornell-spheres.nff";
+  const char *scenename = "../cornell-spheres.nff";
 
   FILE *f = fopen(scenename,"rt");
   if (!f) {
