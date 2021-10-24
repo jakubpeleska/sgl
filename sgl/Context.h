@@ -23,6 +23,7 @@ public:
   int pointSize;
   bool isDrawing;
   sglEElementType drawingMode;
+  sglEAreaMode areaMode;
   std::vector<Vertex> VAO;
 
   // Transformation properties
@@ -127,6 +128,8 @@ private:
   /// Draws a line loop according to the points stored in VAO
   /// </summary>
   void _drawLineLoop();
+  void _drawTriangles();
+  void _fillArea();
 
   /// <summary>
   /// Computes and transforms four points that are symmetrically spead in four quadrants from the center

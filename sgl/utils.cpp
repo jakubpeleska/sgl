@@ -7,6 +7,9 @@
 
 #define MATRIX_LINE_SIZE 4
 
+bool compareLines(Line left, Line right) {
+  return left.y_min == right.y_min ? left.y_max < right.y_max : left.y_min > right.y_min;
+}
 
 void loadIdentity(float *target) {
   memcpy(target, identity4x4, 16 * sizeof(float));

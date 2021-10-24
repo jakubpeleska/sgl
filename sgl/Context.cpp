@@ -2,8 +2,9 @@
 
 #include <cstring>
 #include <cmath>
+#include <algorithm>
 #include "Context.h"
-#include <iostream>
+
 Context::Context(int id, int width, int height) {
   this->id = id;
   this->width = width;
@@ -24,6 +25,7 @@ Context::Context(int id, int width, int height) {
   _transformMatrix = new float[16];
   drawColor = { 0,0,0 };
   drawingMode = SGL_POINTS;
+  areaMode = SGL_FILL;
 }
 
 void Context::draw() {
@@ -40,16 +42,29 @@ void Context::draw() {
     _drawLineStrip();
     break;
   case SGL_LINE_LOOP:
-    this->_drawLineLoop();
+  case SGL_POLYGON:
+    switch (areaMode)
+    {
+      case SGL_POINT:
+        _drawPoints();
+        break;
+      case SGL_LINE:
+        _drawLineLoop();
+        break;
+      case SGL_FILL:
+      default:
+        break;
+    }
     break;
   case SGL_TRIANGLES:
-  case SGL_POLYGON:
+    _drawTriangles();
+    break;
   case SGL_AREA_LIGHT:
     break;
   default:
     break;
   }
-  this->VAO.clear();
+  VAO.clear();
 }
 
 void Context::drawCircle(float cx, float cy, float cz, float radius) {
@@ -254,6 +269,50 @@ void Context::_drawLineLoop() {
     _drawLine(VAO[i].x, VAO[i].y, VAO[i + 1].x, VAO[i + 1].y);
   }
   _drawLine(VAO[last].x, VAO[last].y, VAO[0].x, VAO[0].y);
+}
+
+void Context::_drawTriangles() {
+  for (int i = 0; i < VAO.size(); i+=3) {
+    _drawLine(VAO[i].x, VAO[i].y, VAO[i + 1].x, VAO[i + 1].y);
+    _drawLine(VAO[i + 1].x, VAO[i + 1].y, VAO[i + 2].x, VAO[i + 2].y);
+    _drawLine(VAO[i + 2].x, VAO[i + 2].y, VAO[i].x, VAO[i].y);
+  }
+}
+
+
+void Context::_fillArea() {
+  std::vector<Line> lines;
+  const int last = VAO.size() - 1;
+  int maxY = -1, minY = height, y;
+  for (int i = 0; i < last; i++) {
+    int y0 = VAO[i].y, y1 = VAO[i + 1].y, y_max, y_min;
+    float x;
+    if (y0 == y1) {
+      continue;
+    } else if (y0 > y1) {
+      y_max = y0;
+      y_min = y1;
+      x = VAO[i + 1].x;
+    } else {
+      y_max = y1;
+      y_min = y0;
+      x = VAO[i].x;
+    }
+    if (y_max > maxY) {
+      maxY = y_max;
+    }
+    if (y_min < minY) {
+      minY = y_min;
+    }
+    float deltaX = (VAO[i].x - VAO[i + 1].x) / (VAO[i].y - VAO[i + 1].y);
+    lines.push_back({ y_min, y_max-1 , x, deltaX });
+  }
+  std::sort(lines.begin(), lines.end(), compareLines);
+  y = minY;
+  while (y < maxY) {
+
+    y++;
+  }
 }
 
 void Context::_draw4Points(int x, int y, float cx, float cy, float cz) {

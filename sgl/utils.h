@@ -23,6 +23,13 @@ struct Viewport {
   int x, y, widthHalf, heightHalf;
 };
 
+struct Line {
+  int y_min, y_max;
+  float x, deltaX;  // slope = (By - Ay) / (Bx - Ax) == 1 / deltaX
+};
+
+bool compareLines(Line left, Line right);
+
 //---------------------------------------------------------------------------
 // Matrix operations
 //---------------------------------------------------------------------------
