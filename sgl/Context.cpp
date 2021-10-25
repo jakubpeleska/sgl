@@ -285,6 +285,61 @@ bool _compareLines(Line left, Line right) {
   return left.y_min == right.y_min ? left.y_max < right.y_max : left.y_min > right.y_min;
 }
 
+void _lineInsert(Line** headRef, Line* insert)
+{
+  Line* current;
+  if (*headRef == nullptr || (*headRef)->x >= insert->x) {
+    insert->next = *headRef;
+    *headRef = insert;
+  } else {
+    current = *headRef;
+    while (current->next != nullptr && current->next->x < insert->x) {
+      current = current->next;
+    }
+    insert->next = current->next;
+    current->next = insert;
+  }
+}
+
+void _lineRemove(Line** headRef, Line* remove)
+{
+  Line* current;
+  if (*headRef == nullptr) {
+    return;
+  } else if (*headRef == remove) {
+    *headRef = (*headRef)->next;
+  } else {
+    current = *headRef;
+    while (current->next != nullptr || current->next != remove) {
+      current = current->next;
+    }
+    current->next = remove->next;
+    remove->next = nullptr;
+  }
+}
+
+
+void swap(int* xp, int* yp)
+{
+  int temp = *xp;
+  *xp = *yp;
+  *yp = temp;
+}
+
+void _lineSort(Line** headRef, int n)
+{
+  if (*headRef == nullptr || n <= 0) return;
+  int i, j;
+  Line* current;
+  for (i = 0; i < n - 1; i++) {
+    current = *headRef;
+    for (j = 0; j < n - i - 1; j++) {
+      if (arr[j] > arr[j + 1])
+        swap(&arr[j], &arr[j + 1]);
+    }
+  }
+}
+
 void Context::_fillArea() {
   if (VAO.size() <= 1) return;
   std::vector<Line> lines;
@@ -315,21 +370,27 @@ void Context::_fillArea() {
   }
   std::sort(lines.begin(), lines.end(), _compareLines);
   int linesCount = lines.size();
-  int start = 0, end = linesCount;
+  int start = 0, end = end;
   for (int i = 0; i < linesCount; i++) {
     if (minY < lines[i].y_min) {
       end = i;
     }
   }
+  Line* head = nullptr;
+  for (int i = 0; i < end; i++) {
+    _sortedInsert(&head, &lines[i]);
+  }
   y = minY;
   while (y < maxY) {
-    for (int i = start; i < end; i += 2) {
-      int limit = lines[i + 1].x;
-      for (int x = lines[i].x; x < limit; x++) {
+    Line* first = head;
+    while(first != nullptr) {
+      int limit = first->next->x;
+      for (int x = first->x; x < limit; x++) {
         _drawPoint(x, y);
       }
-      lines[i].x -= lines[i].deltaX;
-      lines[i + 1].x -= lines[i + 1].deltaX;
+      first->x -= first->deltaX;
+      first->next->x -= first->next->deltaX;
+      first = first->next->next;
     }
     y++;
     for (int i = start; i < linesCount; i++) {
@@ -337,29 +398,20 @@ void Context::_fillArea() {
         start = i;
         break;
       }
+      else {
+        _sortedRemove(&head, &lines[i]);
+      }
     }
     for (int i = end; i < linesCount; i++) {
       if (y < lines[i].y_min) {
         end = i;
         break;
       }
+      else {
+        _sortedInsert(&head, &lines[i]);
+      }
     }
   }
-}
-
-void Context::_draw4Points(int x, int y, float cx, float cy, float cz) {
-  Vertex v1 = { cx + x, cy + y, cz, 1 }; 
-  Vertex v2 = { cx - x, cy + y, cz, 1 };
-  Vertex v3 = { cx + x, cy - y, cz, 1 };
-  Vertex v4 = { cx - x, cy - y, cz, 1 };
-  transformVertex(_transformMatrix, &v1);
-  transformVertex(_transformMatrix, &v2);
-  transformVertex(_transformMatrix, &v3);
-  transformVertex(_transformMatrix, &v4);
-  _drawPoint(v1.x, v1.y);
-  _drawPoint(v2.x, v2.y);
-  _drawPoint(v3.x, v3.y);
-  _drawPoint(v4.x, v4.y);
 }
 
 void Context::_draw8Points(int x, int y, int cx, int cy) {
