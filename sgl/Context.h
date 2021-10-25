@@ -113,7 +113,7 @@ private:
   /// Draws a points loop according to the points stored in VAO
   /// </summary>
   void _drawPoints();
-
+  void _drawCenter(Vertex* center);
   /// <summary>
   /// Draws lines according to the points stored in VAO
   /// </summary>
@@ -130,7 +130,8 @@ private:
   void _drawLineLoop();
   void _drawPolygon();
   void _drawTriangles();
-  void _fillArea();
+  void _drawCircleBorder(Vertex* center, int radius);
+  void _fillArea(std::vector<Vertex>* points);
 
   /// <summary>
   /// Computes and transforms four points that are symmetrically spead in four quadrants from the center
