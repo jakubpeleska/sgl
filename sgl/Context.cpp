@@ -45,32 +45,10 @@ void Context::draw() {
     _drawLineStrip();
     break;
   case SGL_LINE_LOOP:
-    switch (areaMode)
-    {
-    case SGL_POINT:
-      _drawPoints();
-      break;
-    case SGL_LINE:
-    case SGL_FILL:
-    default:
-      _drawLineLoop();
-      break;
-    }
+     _drawLineLoop();
     break;
   case SGL_POLYGON:
-    switch (areaMode)
-    {
-      case SGL_POINT:
-        _drawPoints();
-        break;
-      case SGL_LINE:
-        _drawLineLoop();
-        break;
-      case SGL_FILL:
-      default:
-        _fillArea();
-        break;
-    }
+    _drawPolygon();
     break;
   case SGL_TRIANGLES:
     _drawTriangles();
@@ -266,6 +244,9 @@ void Context::_drawPoints() {
 }
 
 void Context::_drawLines() {
+  if (areaMode == SGL_POINT) {
+    return _drawPoints();
+  }
   const int last = VAO.size() - 1;
   for (int i = 0; i < last; i += 2) {
     _drawLine(VAO[i].x, VAO[i].y, VAO[i + 1].x, VAO[i + 1].y);
@@ -273,6 +254,9 @@ void Context::_drawLines() {
 }
 
 void Context::_drawLineStrip() {
+  if (areaMode == SGL_POINT) {
+    return _drawPoints();
+  }
   const int last = VAO.size() - 1;
   for (int i = 0; i < last; i++) {
     _drawLine(VAO[i].x, VAO[i].y, VAO[i + 1].x, VAO[i + 1].y);
@@ -280,11 +264,30 @@ void Context::_drawLineStrip() {
 }
 
 void Context::_drawLineLoop() {
+  if (areaMode == SGL_POINT) {
+    return _drawPoints();
+  }
   const int last = VAO.size() - 1;
   for (int i = 0; i < last; i++) {
     _drawLine(VAO[i].x, VAO[i].y, VAO[i + 1].x, VAO[i + 1].y);
   }
   _drawLine(VAO[last].x, VAO[last].y, VAO[0].x, VAO[0].y);
+}
+
+void Context::_drawPolygon()
+{
+  switch (areaMode) {
+    case SGL_POINT:
+      _drawPoints();
+      break;
+    case SGL_LINE:
+      _drawLineLoop();
+      break;
+    case SGL_FILL:
+    default:
+      _fillArea();
+      break;
+  }
 }
 
 void Context::_drawTriangles() {

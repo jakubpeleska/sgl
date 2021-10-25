@@ -128,6 +128,7 @@ private:
   /// Draws a line loop according to the points stored in VAO
   /// </summary>
   void _drawLineLoop();
+  void _drawPolygon();
   void _drawTriangles();
   void _fillArea();
 
