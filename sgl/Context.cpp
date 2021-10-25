@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstring>
 #include <set>
+#include <limits>
 
 #include "Context.h"
 
@@ -44,6 +45,18 @@ void Context::draw() {
     _drawLineStrip();
     break;
   case SGL_LINE_LOOP:
+    switch (areaMode)
+    {
+    case SGL_POINT:
+      _drawPoints();
+      break;
+    case SGL_LINE:
+    case SGL_FILL:
+    default:
+      _drawLineLoop();
+      break;
+    }
+    break;
   case SGL_POLYGON:
     switch (areaMode)
     {
@@ -55,6 +68,7 @@ void Context::draw() {
         break;
       case SGL_FILL:
       default:
+        _fillArea();
         break;
     }
     break;
@@ -281,136 +295,88 @@ void Context::_drawTriangles() {
   }
 }
 
-bool _compareLines(Line left, Line right) {
-  return left.y_min == right.y_min ? left.y_max < right.y_max : left.y_min > right.y_min;
-}
-
-void _lineInsert(Line** headRef, Line* insert)
-{
-  Line* current;
-  if (*headRef == nullptr || (*headRef)->x >= insert->x) {
-    insert->next = *headRef;
-    *headRef = insert;
-  } else {
-    current = *headRef;
-    while (current->next != nullptr && current->next->x < insert->x) {
-      current = current->next;
-    }
-    insert->next = current->next;
-    current->next = insert;
+Line _createLine(Vertex* v1, Vertex* v2, int* maxY, int* minY, std::set<int>* changeValues) {
+  int y0 = v1->y, y1 = v2->y, y_max, y_min;
+  changeValues->insert(y0);
+  changeValues->insert(y1);
+  float x;
+  if (y0 > y1) {
+    y_max = y0;
+    y_min = y1;
+    x = v2->x;
   }
-}
-
-void _lineRemove(Line** headRef, Line* remove)
-{
-  Line* current;
-  if (*headRef == nullptr) {
-    return;
-  } else if (*headRef == remove) {
-    *headRef = (*headRef)->next;
-  } else {
-    current = *headRef;
-    while (current->next != nullptr || current->next != remove) {
-      current = current->next;
-    }
-    current->next = remove->next;
-    remove->next = nullptr;
+  else {
+    y_max = y1;
+    y_min = y0;
+    x = v1->x;
   }
-}
-
-
-void swap(int* xp, int* yp)
-{
-  int temp = *xp;
-  *xp = *yp;
-  *yp = temp;
-}
-
-void _lineSort(Line** headRef, int n)
-{
-  if (*headRef == nullptr || n <= 0) return;
-  int i, j;
-  Line* current;
-  for (i = 0; i < n - 1; i++) {
-    current = *headRef;
-    for (j = 0; j < n - i - 1; j++) {
-      if (arr[j] > arr[j + 1])
-        swap(&arr[j], &arr[j + 1]);
-    }
+  if (y_max > *maxY) {
+    *maxY = y_max;
   }
+  if (y_min < *minY) {
+    *minY = y_min;
+  }
+  float deltaX = (v1->x - v2->x) / (v1->y - v2->y);
+  return { y_min, y_max, x, deltaX, nullptr };
 }
 
 void Context::_fillArea() {
   if (VAO.size() <= 1) return;
   std::vector<Line> lines;
   const int last = VAO.size() - 1;
-  int maxY = -1, minY = height, y;
+  int maxY = std::numeric_limits<int>::min(), minY = std::numeric_limits<int>::max(), y;
+  std::set<int> changeValues;
   for (int i = 0; i < last; i++) {
-    int y0 = VAO[i].y, y1 = VAO[i + 1].y, y_max, y_min;
-    float x;
-    if (y0 == y1) {
-      continue;
-    } else if (y0 > y1) {
-      y_max = y0;
-      y_min = y1;
-      x = VAO[i + 1].x;
-    } else {
-      y_max = y1;
-      y_min = y0;
-      x = VAO[i].x;
-    }
-    if (y_max > maxY) {
-      maxY = y_max;
-    }
-    if (y_min < minY) {
-      minY = y_min;
-    }
-    float deltaX = (VAO[i].x - VAO[i + 1].x) / (VAO[i].y - VAO[i + 1].y);
-    lines.push_back({ y_min, y_max, x, deltaX, nullptr });
-  }
-  std::sort(lines.begin(), lines.end(), _compareLines);
-  int linesCount = lines.size();
-  int start = 0, end = end;
-  for (int i = 0; i < linesCount; i++) {
-    if (minY < lines[i].y_min) {
-      end = i;
+    if (VAO[i].y != VAO[i + 1].y) {
+      lines.push_back(_createLine(&VAO[i], &VAO[i + 1], &maxY, &minY, &changeValues));
     }
   }
+  if (VAO[0].y != VAO[last].y) {
+    lines.push_back(_createLine(&VAO[last], &VAO[0], &maxY, &minY, &changeValues));
+  }
+  std::sort(lines.begin(), lines.end(), compareLines);
   Line* head = nullptr;
-  for (int i = 0; i < end; i++) {
-    _sortedInsert(&head, &lines[i]);
+  int linesCount = lines.size(), currentSize = 0, start, end;
+  for (int i = 0; i < linesCount; i++) {
+    if (lines[i].y_min > minY) {
+      break;
+    } else {
+      lineInsert(&head, &lines[i]);
+      currentSize++;
+    }
   }
   y = minY;
   while (y < maxY) {
     Line* first = head;
     while(first != nullptr) {
-      int limit = first->next->x;
-      for (int x = first->x; x < limit; x++) {
+      start = round(first->x);
+      end = round(first->next->x);
+      _drawPoint(start, y);
+      for (int x = start + 1; x < end; x++) {
         _drawPoint(x, y);
       }
-      first->x -= first->deltaX;
-      first->next->x -= first->next->deltaX;
+      first->x += first->deltaX;
+      first->next->x += first->next->deltaX;
       first = first->next->next;
     }
     y++;
-    for (int i = start; i < linesCount; i++) {
-      if (y < lines[i].y_max) {
-        start = i;
-        break;
+    if (changeValues.find(y) != changeValues.end()) {
+      Line* current = head, *t;
+      while (current != nullptr) {
+        t = current;
+        current = current->next;
+        t->next = nullptr;
       }
-      else {
-        _sortedRemove(&head, &lines[i]);
-      }
-    }
-    for (int i = end; i < linesCount; i++) {
-      if (y < lines[i].y_min) {
-        end = i;
-        break;
-      }
-      else {
-        _sortedInsert(&head, &lines[i]);
+      head = nullptr;
+      currentSize = 0;
+      for (int i = 0; i < linesCount; i++) {
+        if (lines[i].y_min <= y && lines[i].y_max > y) {
+          lineInsert(&head, &lines[i]);
+          currentSize++;
+        }
       }
     }
+    else lineSort(&head, currentSize);
   }
 }
 

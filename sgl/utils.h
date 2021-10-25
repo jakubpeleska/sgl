@@ -28,6 +28,11 @@ struct Line {
   float x, deltaX;  // slope = (By - Ay) / (Bx - Ax) == 1 / deltaX
   Line* next;
 };
+
+bool compareLines(Line left, Line right);
+void lineInsert(Line** head, Line* insert);
+void lineRemove(Line** head, Line* remove);
+void lineSort(Line** head, int count);
 //---------------------------------------------------------------------------
 // Matrix operations
 //---------------------------------------------------------------------------
