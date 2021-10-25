@@ -1,8 +1,10 @@
 #define _USE_MATH_DEFINES
 
-#include <cstring>
-#include <cmath>
 #include <algorithm>
+#include <cmath>
+#include <cstring>
+#include <set>
+
 #include "Context.h"
 
 Context::Context(int id, int width, int height) {
@@ -279,8 +281,12 @@ void Context::_drawTriangles() {
   }
 }
 
+bool _compareLines(Line left, Line right) {
+  return left.y_min == right.y_min ? left.y_max < right.y_max : left.y_min > right.y_min;
+}
 
 void Context::_fillArea() {
+  if (VAO.size() <= 1) return;
   std::vector<Line> lines;
   const int last = VAO.size() - 1;
   int maxY = -1, minY = height, y;
@@ -305,13 +311,39 @@ void Context::_fillArea() {
       minY = y_min;
     }
     float deltaX = (VAO[i].x - VAO[i + 1].x) / (VAO[i].y - VAO[i + 1].y);
-    lines.push_back({ y_min, y_max-1 , x, deltaX });
+    lines.push_back({ y_min, y_max, x, deltaX, nullptr });
   }
-  std::sort(lines.begin(), lines.end(), compareLines);
+  std::sort(lines.begin(), lines.end(), _compareLines);
+  int linesCount = lines.size();
+  int start = 0, end = linesCount;
+  for (int i = 0; i < linesCount; i++) {
+    if (minY < lines[i].y_min) {
+      end = i;
+    }
+  }
   y = minY;
   while (y < maxY) {
-
+    for (int i = start; i < end; i += 2) {
+      int limit = lines[i + 1].x;
+      for (int x = lines[i].x; x < limit; x++) {
+        _drawPoint(x, y);
+      }
+      lines[i].x -= lines[i].deltaX;
+      lines[i + 1].x -= lines[i + 1].deltaX;
+    }
     y++;
+    for (int i = start; i < linesCount; i++) {
+      if (y < lines[i].y_max) {
+        start = i;
+        break;
+      }
+    }
+    for (int i = end; i < linesCount; i++) {
+      if (y < lines[i].y_min) {
+        end = i;
+        break;
+      }
+    }
   }
 }
 

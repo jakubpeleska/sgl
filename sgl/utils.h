@@ -26,10 +26,8 @@ struct Viewport {
 struct Line {
   int y_min, y_max;
   float x, deltaX;  // slope = (By - Ay) / (Bx - Ax) == 1 / deltaX
+  Line* next;
 };
-
-bool compareLines(Line left, Line right);
-
 //---------------------------------------------------------------------------
 // Matrix operations
 //---------------------------------------------------------------------------
