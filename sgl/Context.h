@@ -131,6 +131,8 @@ private:
   void _drawPolygon();
   void _drawTriangles();
   void _drawCircleBorder(Vertex* center, int radius);
+  void _drawArcBorder(Vertex* center, float radius, float from, float to);
+  void _drawArcFill(Vertex* center, float radius, float from, float to);
   void _fillArea(std::vector<Vertex>* points);
 
   /// <summary>

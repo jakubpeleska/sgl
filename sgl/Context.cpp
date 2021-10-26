@@ -119,40 +119,17 @@ void Context::drawArc(float cx, float cy, float cz, float radius, float from, fl
     drawEllipse(cx, cy, cz, radius, radius);
   }
   updateTransformMatrix();
-
-  if (areaMode == SGL_POINT) {
-    Vertex center = { cx,cy,cz, 1 };
-    transformVertex(_transformMatrix, &center);
-    return _drawCenter(&center);
+  Vertex center = { cx,cy,cz, 1 };
+  switch(areaMode) {
+    case SGL_POINT:
+      transformVertex(_transformMatrix, &center);
+      return _drawCenter(&center);
+    case SGL_LINE: 
+      return _drawArcBorder(&center, radius, from, to);
+    case SGL_POLYGON:
+    default:
+      return _drawArcFill(&center, radius, from, to);
   }
-
-  float angle = from;
-  Vertex last = { cx + (float)cos(from) * radius, cy + (float)sin(from) * radius, cz, 1 }, v;
-  transformVertex(_transformMatrix, &last);
-  if(to < from) {
-    float step = -M_PI / 20.0;
-    while (angle > to) {
-      angle += step;
-      v = { cx + (float)cos(angle) * radius, cy + (float)sin(angle) * radius, cz, 1 };
-      transformVertex(_transformMatrix, &v);
-      _drawLine(last.x, last.y, v.x, v.y);
-      last = v;
-    }
-  } else {
-    float step = M_PI / 20.0;
-    while (angle < to) {
-      angle += step;
-      v = { cx + (float)cos(angle) * radius, cy + (float)sin(angle) * radius, cz, 1 };
-      transformVertex(_transformMatrix, &v);
-      _drawLine(last.x, last.y, v.x, v.y);
-      last = v;
-    }
-  }
-  v = { cx + (float)cos(to) * radius, cy + (float)sin(to) * radius, cz, 1 };
-  transformVertex(_transformMatrix, &v);
-  _drawLine(last.x, last.y, v.x, v.y);
-
-  // TODO - fill arc
 }
 
 void Context::updateTransformMatrix() {
@@ -352,6 +329,69 @@ void Context::_drawCircleBorder(Vertex* center, int r)
     deltaX += 2;
     x++;
   }
+}
+
+void Context::_drawArcBorder(Vertex* center, float radius, float from, float to)
+{
+  float angle = from;
+  Vertex last = { center->x + (float)cos(from) * radius, center->y + (float)sin(from) * radius, center->z, 1 }, v;
+  transformVertex(_transformMatrix, &last);
+  if (to < from) {
+    float step = -M_PI / 20.0;
+    angle += step;
+    while (angle > to) {
+      v = { center->x + (float)cos(angle) * radius, center->y + (float)sin(angle) * radius, center->z, 1 };
+      transformVertex(_transformMatrix, &v);
+      _drawLine(last.x, last.y, v.x, v.y);
+      angle += step;
+      last = v;
+    }
+  }
+  else {
+    float step = M_PI / 20.0;
+    angle += step;
+    while (angle < to) {
+      v = { center->x + (float)cos(angle) * radius, center->y + (float)sin(angle) * radius, center->z, 1 };
+      transformVertex(_transformMatrix, &v);
+      _drawLine(last.x, last.y, v.x, v.y);
+      angle += step;
+      last = v;
+    }
+  }
+  v = { center->x + (float)cos(to) * radius, center->y + (float)sin(to) * radius, center->z, 1 };
+  transformVertex(_transformMatrix, &v);
+  _drawLine(last.x, last.y, v.x, v.y);
+}
+
+void Context::_drawArcFill(Vertex* center, float radius, float from, float to)
+{
+  std::vector<Vertex> points;
+  float angle = from;
+  Vertex v;
+  if (to < from) {
+    float step = -M_PI / 20.0;
+    while (angle > to) {
+      v = { center->x + (float)cos(angle) * radius, center->y + (float)sin(angle) * radius, center->z, 1 };
+      transformVertex(_transformMatrix, &v);
+      points.push_back(v);
+      angle += step;
+    }
+  }
+  else {
+    float step = M_PI / 20.0;
+    while (angle < to) {
+      v = { center->x + (float)cos(angle) * radius, center->y + (float)sin(angle) * radius, center->z, 1 };
+      transformVertex(_transformMatrix, &v);
+      points.push_back(v);
+      angle += step;
+    }
+  }
+  v = { center->x + (float)cos(to) * radius, center->y + (float)sin(to) * radius, center->z, 1 };
+  transformVertex(_transformMatrix, &v);
+  points.push_back(v);
+  transformVertex(_transformMatrix, center);
+  points.push_back(*center);
+  return _fillArea(&points);
 }
 
 Line _createLine(Vertex* v1, Vertex* v2, int* maxY, int* minY, std::set<int>* changeValues) {
