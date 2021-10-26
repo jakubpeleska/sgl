@@ -99,7 +99,7 @@ void matrixMult(float *target, const float *C, const float *M) {
   }
 }
 
-void transformVertex(const float *mat, Vertex* v) {
+void multVertex(const float *mat, Vertex* v) {
   Vertex tmp = {mat[0] * v->x + mat[4] * v->y + mat[8] * v->z + mat[12] * v->w,
                 mat[1] * v->x + mat[5] * v->y + mat[9] * v->z + mat[13] * v->w,
                 mat[2] * v->x + mat[6] * v->y + mat[10] * v->z + mat[14] * v->w,

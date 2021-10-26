@@ -26,13 +26,14 @@ Context::Context(int id, int width, int height) {
   _viewportMatrix = new float[16];
   transformChanged = true;
   _transformMatrix = new float[16];
+  _fullTransformMatrix = new float[16];
   drawColor = { 0,0,0 };
   drawingMode = SGL_POINTS;
   areaMode = SGL_FILL;
 }
 
 void Context::draw() {
-  updateTransformMatrix();
+  updateTransformMatrix(false);
   _transformVAO();
   switch (drawingMode) {
   case SGL_POINTS:
@@ -62,17 +63,17 @@ void Context::draw() {
 }
 
 void Context::drawCircle(float cx, float cy, float cz, float radius) {
-  updateTransformMatrix();
+  updateTransformMatrix(true);
 
   Vertex center = { cx, cy, cz, 1 };
-  transformVertex(_transformMatrix, &center);
+  transformVertex(&center);
 
   if (areaMode == SGL_POINT) {
     return _drawCenter(&center);
   }
   radius *=
-    (float)sqrt((double)_transformMatrix[0] * (double)_transformMatrix[5] -
-      (double)_transformMatrix[1] * (double)_transformMatrix[4]);
+    (float)sqrt((double)_fullTransformMatrix[0] * (double)_fullTransformMatrix[5] -
+      (double)_fullTransformMatrix[1] * (double)_fullTransformMatrix[4]);
   if (areaMode == SGL_LINE) {
     _drawCircleBorder(&center, radius);
   }
@@ -86,21 +87,21 @@ void Context::drawCircle(float cx, float cy, float cz, float radius) {
 }
 
 void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
-  updateTransformMatrix();
+  updateTransformMatrix(false);
 
   if (areaMode == SGL_POINT) {
     Vertex center = { cx,cy,cz, 1 };
-    transformVertex(_transformMatrix, &center);
+    transformVertex(&center);
     return _drawCenter(&center);
   }
   float step = 2 * M_PI / 40;
   Vertex last = { cx + 1 * a, cy, cz, 1 };
-  transformVertex(_transformMatrix, &last);
+  transformVertex(&last);
   if (areaMode == SGL_LINE) {
     for (int i = 1; i <= 40; i++) {
       float angle = step * i;
       Vertex v = { cx + (float)cos(angle) * a, cy + (float)sin(angle) * b, cz, 1 };
-      transformVertex(_transformMatrix, &v);
+      transformVertex(&v);
       _drawLine(last.x, last.y, v.x, v.y);
       last = v;
     }
@@ -111,7 +112,7 @@ void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
     for (int i = 1; i < 40; i++) {
       float angle = step * i;
       Vertex v = { cx + (float)cos(angle) * a, cy + (float)sin(angle) * b, cz, 1 };
-      transformVertex(_transformMatrix, &v);
+      transformVertex(&v);
       points.push_back(v);
     }
     _fillArea(&points);
@@ -122,11 +123,11 @@ void Context::drawArc(float cx, float cy, float cz, float radius, float from, fl
   if(fabs(from-to) >= 2*M_PI){
     drawEllipse(cx, cy, cz, radius, radius);
   }
-  updateTransformMatrix();
+  updateTransformMatrix(false);
   Vertex center = { cx,cy,cz, 1 };
   switch(areaMode) {
     case SGL_POINT:
-      transformVertex(_transformMatrix, &center);
+      transformVertex(&center);
       return _drawCenter(&center);
     case SGL_LINE: 
       return _drawArcBorder(&center, radius, from, to);
@@ -136,12 +137,18 @@ void Context::drawArc(float cx, float cy, float cz, float radius, float from, fl
   }
 }
 
-void Context::updateTransformMatrix() {
+void Context::updateTransformMatrix(bool fromCircle) {
   if (!transformChanged) return;
-  float temp[16];
-  matrixMult(temp, _viewportMatrix, _transStacks[1].top());
-  matrixMult(_transformMatrix, temp, _transStacks[0].top());
+  matrixMult(_transformMatrix, _transStacks[1].top(), _transStacks[0].top());
+  if(fromCircle)
+    matrixMult(_fullTransformMatrix, _viewportMatrix, _transformMatrix);
   transformChanged = false;
+}
+
+void Context::transformVertex(Vertex* v) {
+  multVertex(_transformMatrix, v);
+  fromHomogeneous(v);
+  multVertex(_viewportMatrix, v);
 }
 
 std::stack<float *> *Context::getCurrentStack() {
@@ -173,6 +180,8 @@ Context::~Context(void) {
   _viewportMatrix = nullptr;
   delete[] _transformMatrix;
   _transformMatrix = nullptr;
+  delete[] _fullTransformMatrix;
+  _fullTransformMatrix = nullptr;
   while (!_transStacks[0].empty()) {
     delete[] _transStacks[0].top();
     _transStacks[0].pop();
@@ -186,7 +195,7 @@ Context::~Context(void) {
 void Context::_transformVAO() {
   // Parallelization and vector operations possible here
   for (size_t i = 0; i < VAO.size(); i++)
-    transformVertex(_transformMatrix, &VAO[i]);
+    transformVertex(&VAO[i]);
 }
 
 void Context::_drawPoint(int x, int y) {
@@ -339,13 +348,13 @@ void Context::_drawArcBorder(Vertex* center, float radius, float from, float to)
 {
   float angle = from;
   Vertex last = { center->x + (float)cos(from) * radius, center->y + (float)sin(from) * radius, center->z, 1 }, v;
-  transformVertex(_transformMatrix, &last);
+  transformVertex(&last);
   if (to < from) {
     float step = -M_PI / 20.0;
     angle += step;
     while (angle > to) {
       v = { center->x + (float)cos(angle) * radius, center->y + (float)sin(angle) * radius, center->z, 1 };
-      transformVertex(_transformMatrix, &v);
+      transformVertex(&v);
       _drawLine(last.x, last.y, v.x, v.y);
       angle += step;
       last = v;
@@ -356,14 +365,14 @@ void Context::_drawArcBorder(Vertex* center, float radius, float from, float to)
     angle += step;
     while (angle < to) {
       v = { center->x + (float)cos(angle) * radius, center->y + (float)sin(angle) * radius, center->z, 1 };
-      transformVertex(_transformMatrix, &v);
+      transformVertex(&v);
       _drawLine(last.x, last.y, v.x, v.y);
       angle += step;
       last = v;
     }
   }
   v = { center->x + (float)cos(to) * radius, center->y + (float)sin(to) * radius, center->z, 1 };
-  transformVertex(_transformMatrix, &v);
+  transformVertex(&v);
   _drawLine(last.x, last.y, v.x, v.y);
 }
 
@@ -376,7 +385,7 @@ void Context::_drawArcFill(Vertex* center, float radius, float from, float to)
     float step = -M_PI / 20.0;
     while (angle > to) {
       v = { center->x + (float)cos(angle) * radius, center->y + (float)sin(angle) * radius, center->z, 1 };
-      transformVertex(_transformMatrix, &v);
+      transformVertex(&v);
       points.push_back(v);
       angle += step;
     }
@@ -385,15 +394,15 @@ void Context::_drawArcFill(Vertex* center, float radius, float from, float to)
     float step = M_PI / 20.0;
     while (angle < to) {
       v = { center->x + (float)cos(angle) * radius, center->y + (float)sin(angle) * radius, center->z, 1 };
-      transformVertex(_transformMatrix, &v);
+      transformVertex(&v);
       points.push_back(v);
       angle += step;
     }
   }
   v = { center->x + (float)cos(to) * radius, center->y + (float)sin(to) * radius, center->z, 1 };
-  transformVertex(_transformMatrix, &v);
+  transformVertex(&v);
   points.push_back(v);
-  transformVertex(_transformMatrix, center);
+  transformVertex(center);
   points.push_back(*center);
   return _fillArea(&points);
 }
@@ -493,22 +502,20 @@ void Context::_draw8Points(int x, int y, int cx, int cy) {
   _drawPoint(cx - y, cy - x);
 }
 
-void Context::normalize(Vertex &v) {
-  if (!(v.w == 0.0 || v.w == 1.0))
-    return;
-  float size = sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+void Context::normalize(Vertex *v) {
+  float size = sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
   if (size == 1.0)
     return;
-  v.x /= size;
-  v.y /= size;
-  v.z /= size;
+  v->x /= size;
+  v->y /= size;
+  v->z /= size;
 }
 
-void Context::fromHomogeneous(Vertex &v) {
-  if (v.w == 1 || v.w == 0)
+void Context::fromHomogeneous(Vertex *v) {
+  if (v->w == 0 || v->w == 1)
     return;
-  v.x /= v.w;
-  v.y /= v.w;
-  v.z /= v.w;
-  v.w = 1;
+  v->x /= v->w;
+  v->y /= v->w;
+  v->z /= v->w;
+  v->w = 1;
 }

@@ -30,7 +30,7 @@ public:
   sglEMatrixMode matrixMode;
   float *currentMatrix;
   bool transformChanged;
-  void updateTransformMatrix();
+  void updateTransformMatrix(bool fromCircle);
   std::stack<float *> *getCurrentStack();
   void setViewportTransform(int x, int y, int width, int height);
 
@@ -47,6 +47,7 @@ public:
   Context(int id, int width, int height);
 
   void draw();
+  void transformVertex(Vertex* v);
 
   /// <summary>
   /// Draws a circle relative to a center in the distance equal to the radius.
@@ -92,6 +93,7 @@ private:
   std::stack<float *> _transStacks[2];
   float *_viewportMatrix;
   float *_transformMatrix;
+  float *_fullTransformMatrix;
 
   /// <summary>
   /// Transforms all points in VAO according to the current matrix
@@ -158,11 +160,11 @@ private:
   /// Divides all coordinates by the fourth coordinate.
   /// </summary>
   /// <param name="v">Vertex to be transformed from homogeneous coordinates</param>
-  void fromHomogeneous(Vertex &v);
+  void fromHomogeneous(Vertex *v);
 
   /// <summary>
   /// Sets the loength of a vector/vertex to 1.
   /// </summary>
   /// <param name="v">Vertex to be normalized</param>
-  void normalize(Vertex &v);
+  void normalize(Vertex *v);
 };
