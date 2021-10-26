@@ -77,7 +77,11 @@ void Context::drawCircle(float cx, float cy, float cz, float radius) {
     _drawCircleBorder(&center, radius);
   }
   else {
-    // TODO
+    int r = radius, r_2 = r * r;
+    for (int y = -r; y < r; y++)
+      for (int x = -r; x < r; x++)
+        if (x * x + y * y < r_2)
+          _drawPoint(center.x + x, center.y + y);
   }
 }
 
@@ -448,10 +452,9 @@ void Context::_fillArea(std::vector<Vertex>* points) {
   while (y < maxY) {
     Line* first = head;
     while(first != nullptr) {
-      start = round(first->x);
+      start = first->x;
       end = round(first->next->x);
-      _drawPoint(start, y);
-      for (int x = start + 1; x < end; x++) {
+      for (int x = start; x < end; x++) {
         _drawPoint(x, y);
       }
       first->x += first->deltaX;
