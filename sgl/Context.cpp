@@ -88,7 +88,7 @@ void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
         float angle = step * i;
         Vertex v = { cx + (float)cos(angle) * a, cy + (float)sin(angle) * b, cz, 1 };
         transformVertex(_transformMatrix, &v);
-        _drawLine(last.x, last.y, v.x, v.y);
+        _drawLine(last.x, last.y, last.z, v.x, v.y, v.z);
         last = v;
     }
 }
@@ -107,7 +107,7 @@ void Context::drawArc(float cx, float cy, float cz, float radius, float from, fl
             angle += step;
             v = { cx + (float)cos(angle) * radius, cy + (float)sin(angle) * radius, cz, 1 };
             transformVertex(_transformMatrix, &v);
-            _drawLine(last.x, last.y, v.x, v.y);
+            _drawLine(last.x, last.y,last.z, v.x, v.y, v.z);
             last = v;
         }
     }
@@ -117,13 +117,13 @@ void Context::drawArc(float cx, float cy, float cz, float radius, float from, fl
             angle += step;
             v = { cx + (float)cos(angle) * radius, cy + (float)sin(angle) * radius, cz, 1 };
             transformVertex(_transformMatrix, &v);
-            _drawLine(last.x, last.y, v.x, v.y);
+            _drawLine(last.x, last.y, last.z, v.x, v.y, v.z);
             last = v;
         }
     }
     v = { cx + (float)cos(to) * radius, cy + (float)sin(to) * radius, cz, 1 };
     transformVertex(_transformMatrix, &v);
-    _drawLine(last.x, last.y, v.x, v.y);
+    _drawLine(last.x, last.y, last.z, v.x, v.y, v.z);
 }
 
 void Context::updateTransformMatrix() {
@@ -179,10 +179,18 @@ void Context::_transformVAO() {
         transformVertex(_transformMatrix, &VAO[i]);
 }
 
+int Context::_getIndex(int x, int y, int scale) {
+    const int index = (width * y + x) * scale; 
+    return (index < 0 || index >= _bufferSize * scale) ? -1 : index;
+}
+
 void Context::_drawPoint(int x, int y, int z) {
-    const int index = (width * y + x) * 3;
-    if (index < 0 || index >= _bufferSize * 3)
+    const int index = _getIndex(x, y , 3);
+    const int depthIdx = index / 3;
+    if (depthBuffer[depthIdx] < z) {
         return;
+    }
+    depthBuffer[depthIdx] = z;
     memcpy(colorBuffer + index * 3, &drawColor, 12);
 }
 
@@ -201,11 +209,17 @@ void Context::_drawLine(int x0, int y0, int z0, int x1, int y1, int z1) {
                 p -= deltaY;
                 x += signX;
             }
+            if (p_z >= 0) {
+                p_z -= deltaY;
+                z += signZ;
+            }
             p += deltaX;
+            p_z += deltaZ;
         }
     }
-    else {
+    else if (deltaX > deltaY && deltaX > deltaZ){
         int p = deltaY - abs(x1 - x0);
+        int p_z = deltaZ - abs(x1 - x0);
         while (x != x1) {
             _drawPoint(x, y, z);
             x += signX;
@@ -213,7 +227,30 @@ void Context::_drawLine(int x0, int y0, int z0, int x1, int y1, int z1) {
                 p -= deltaX;
                 y += signY;
             }
+            if (p_z >= 0) {
+                p_z -= deltaX;
+                z += signZ;
+            }
             p += deltaY;
+            p_z += deltaZ;
+        }
+    }
+    else {
+        int p = deltaY - abs(z1 - z0);
+        int p_z = deltaX - abs(z1 - z0);
+        while (z != z1) {
+            _drawPoint(x, y, z);
+            z += signZ;
+            if (p >= 0) {
+                p -= deltaZ;
+                y += signY;
+            }
+            if (p_z >= 0) {
+                p_z -= deltaZ;
+                x += signX;
+            }
+            p += deltaY;
+            p_z += deltaX;
         }
     }
 
@@ -266,14 +303,14 @@ void Context::_drawPoints() {
 void Context::_drawLines() {
     const int last = VAO.size() - 1;
     for (int i = 0; i < last; i += 2) {
-        _drawLine(VAO[i].x, VAO[i].y, VAO[i + 1].x, VAO[i + 1].y);
+        _drawLine(VAO[i].x, VAO[i].y, VAO[i].z, VAO[i + 1].x, VAO[i + 1].y, VAO[i+1].z);
     }
 }
 
 void Context::_drawLineStrip() {
     const int last = VAO.size() - 1;
     for (int i = 0; i < last; i++) {
-        _drawLine(VAO[i].x, VAO[i].y, VAO[i + 1].x, VAO[i + 1].y);
+        _drawLine(VAO[i].x, VAO[i].y, VAO[i].z, VAO[i + 1].x, VAO[i + 1].y, VAO[i+1].z);
     }
 }
 

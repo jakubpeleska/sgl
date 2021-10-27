@@ -100,6 +100,8 @@ private:
 
   void _drawPoint(int x, int y, int z);
 
+  int _getIndex(int x, int y, int scale);
+
   /// <summary>
   /// Draws a line according to two vertices
   /// </summary>
@@ -107,7 +109,7 @@ private:
   /// <param name="y0">Y coordinate of the first vertex</param>
   /// <param name="x1">X coordinate of the second vertex</param>
   /// <param name="y1">Y coordinate of the second vertex</param>
-  void _drawLine(int x0, int y0, int x1, int y1, int z);
+  void _drawLine(int x0, int y0, int z0, int x1, int y1, int z1);
 
   /// <summary>
   /// Draws a points loop according to the points stored in VAO
