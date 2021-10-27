@@ -63,6 +63,8 @@ void Context::draw() {
   VAO.clear();
 }
 
+void Context::_drawPolygon() {}
+
 void Context::drawCircle(float cx, float cy, float cz, float radius) {
   updateTransformMatrix(true);
 
@@ -83,7 +85,7 @@ void Context::drawCircle(float cx, float cy, float cz, float radius) {
     for (int y = -r; y < r; y++)
       for (int x = -r; x < r; x++)
         if (x * x + y * y < r_2)
-          _drawPoint(center.x + x, center.y + y);
+          _drawPoint(center.x + x, center.y + y, center.z);
   }
 }
 
@@ -103,7 +105,7 @@ void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
       float angle = step * i;
       Vertex v = { cx + (float)cos(angle) * a, cy + (float)sin(angle) * b, cz, 1 };
       transformVertex(&v);
-      _drawLine(last.x, last.y, v.x, v.y);
+      _drawLine(last.x, last.y, last.z, v.x, v.y, v.z);
       last = v;
     }
   }
@@ -211,13 +213,13 @@ void Context::_drawPoint(int x, int y, int z) {
         return;
     }
     depthBuffer[depthIdx] = z;
-    memcpy(colorBuffer + index * 3, &drawColor, 12);
+    memcpy(colorBuffer + index, &drawColor, 12);
 }
 
 void Context::_drawLine(int x0, int y0, int z0, int x1, int y1, int z1) {
     int deltaX = abs(x1 - x0) << 1, deltaY = abs(y1 - y0) << 1, deltaZ = abs(z1 - z0) << 1;
     int signX = x0 < x1 ? 1 : -1, signY = y0 < y1 ? 1 : -1, signZ = z0 < z1 ? 1 : -1;
-
+    /*
     int x = x0, y = y0, z = z0;
     if (deltaX < deltaY && deltaY > deltaZ) {
         int p = deltaX - abs(y1 - y0), 
@@ -273,8 +275,8 @@ void Context::_drawLine(int x0, int y0, int z0, int x1, int y1, int z1) {
             p_z += deltaX;
         }
     }
-
-    /*int x = x0, y = y0, z = z0;
+    */
+    int x = x0, y = y0, z = z0;
     if (deltaX < deltaY) {
         int p = deltaX - abs(y1 - y0), 
             p_z = deltaZ - abs(y1 - y0);
@@ -299,7 +301,7 @@ void Context::_drawLine(int x0, int y0, int z0, int x1, int y1, int z1) {
             }
             p += deltaY;
         }
-    }*/
+    }
 }
 
 void Context::_drawPoints() {
@@ -323,13 +325,13 @@ void Context::_drawPoints() {
 void Context::_drawCenter(Vertex* center) {
   int cx = center->x, cy = center->y;
   if (pointSize == 1) {
-    _drawPoint(cx, cy);
+    _drawPoint(cx, cy, center->z);
   }
   else {
     int offset = pointSize / 2;
     for (int x = 0; x < pointSize; x++) {
       for (int y = 0; y < pointSize; y++) {
-        _drawPoint(cx + x - offset, cy + y - offset);
+        _drawPoint(cx + x - offset, cy + y - offset, center->z);
       }
     }
   }
@@ -366,13 +368,23 @@ void Context::_drawLineLoop() {
     _drawLine(VAO[last].x, VAO[last].y, VAO[last].z, VAO[0].x, VAO[0].y, VAO[0].z);
 }
 
-void Context::_draw8Points(int x, int y, Vertex& center) {
+void Context::_draw8Points(int x, int y, Vertex& center) 
+{
+    _drawPoint(center.x + x, center.y + y, center.z);
+    _drawPoint(center.x - x, center.y + y, center.z);
+    _drawPoint(center.x + x, center.y - y, center.z);
+    _drawPoint(center.x - x, center.y - y, center.z);
+    _drawPoint(center.x + y, center.y + x, center.z);
+    _drawPoint(center.x - y, center.y + x, center.z);
+    _drawPoint(center.x + y, center.y - x, center.z);
+    _drawPoint(center.x - y, center.y - x, center.z);
+}
 
 void Context::_drawTriangles() {
   for (int i = 0; i < VAO.size(); i+=3) {
-    _drawLine(VAO[i].x, VAO[i].y, VAO[i + 1].x, VAO[i + 1].y);
-    _drawLine(VAO[i + 1].x, VAO[i + 1].y, VAO[i + 2].x, VAO[i + 2].y);
-    _drawLine(VAO[i + 2].x, VAO[i + 2].y, VAO[i].x, VAO[i].y);
+    _drawLine(VAO[i].x, VAO[i].y, VAO[i].z, VAO[i + 1].x, VAO[i + 1].y, VAO[i+1].z);
+    _drawLine(VAO[i + 1].x, VAO[i + 1].y, VAO[i + 1].z, VAO[i + 2].x, VAO[i + 2].y, VAO[i + 2].z);
+    _drawLine(VAO[i + 2].x, VAO[i + 2].y, VAO[i + 2].z, VAO[i].x, VAO[i].y, VAO[i].z);
   }
 }
 
@@ -383,7 +395,7 @@ void Context::_drawCircleBorder(Vertex* center, int r)
   int p = 1 - r;
   int x = 0, y = r;
   while (x <= y) {
-    _draw8Points(x, y, _cx, _cy);
+    _draw8Points(x, y, *center);
     if (p >= 0) {
       p -= deltaY;
       deltaY -= 2;
@@ -406,7 +418,7 @@ void Context::_drawArcBorder(Vertex* center, float radius, float from, float to)
     while (angle > to) {
       v = { center->x + (float)cos(angle) * radius, center->y + (float)sin(angle) * radius, center->z, 1 };
       transformVertex(&v);
-      _drawLine(last.x, last.y, v.x, v.y);
+      _drawLine(last.x, last.y, last.z, v.x, v.y, v.z);
       angle += step;
       last = v;
     }
@@ -417,14 +429,14 @@ void Context::_drawArcBorder(Vertex* center, float radius, float from, float to)
     while (angle < to) {
       v = { center->x + (float)cos(angle) * radius, center->y + (float)sin(angle) * radius, center->z, 1 };
       transformVertex(&v);
-      _drawLine(last.x, last.y, v.x, v.y);
+      _drawLine(last.x, last.y, last.z, v.x, v.y, v.z);
       angle += step;
       last = v;
     }
   }
   v = { center->x + (float)cos(to) * radius, center->y + (float)sin(to) * radius, center->z, 1 };
   transformVertex(&v);
-  _drawLine(last.x, last.y, v.x, v.y);
+  _drawLine(last.x, last.y, last.z, v.x, v.y, v.z);
 }
 
 void Context::_drawArcFill(Vertex* center, float radius, float from, float to)
@@ -515,7 +527,7 @@ void Context::_fillArea(std::vector<Vertex>* points) {
       start = first->x;
       end = round(first->next->x);
       for (int x = start; x < end; x++) {
-        _drawPoint(x, y);
+        _drawPoint(x, y, 0);                                                                                                    // TODO z coord
       }
       first->x += first->deltaX;
       first->next->x += first->next->deltaX;
@@ -542,15 +554,6 @@ void Context::_fillArea(std::vector<Vertex>* points) {
   }
 }
 
-        _drawPoint(center.x + x, center.y + y, center.z);
-        _drawPoint(center.x - x, center.y + y, center.z);
-        _drawPoint(center.x + x, center.y - y, center.z);
-        _drawPoint(center.x - x, center.y - y, center.z);
-        _drawPoint(center.x + y, center.y + x, center.z);
-        _drawPoint(center.x - y, center.y + x, center.z);
-        _drawPoint(center.x + y, center.y - x, center.z);
-        _drawPoint(center.x - y, center.y - x, center.z);
-}
 
 void Context::normalize(Vertex *v) {
   float size = sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
