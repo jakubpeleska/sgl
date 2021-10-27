@@ -7,6 +7,80 @@
 
 #define MATRIX_LINE_SIZE 4
 
+bool compareLines(Line left, Line right) {
+  return left.y_min == right.y_min ? left.y_max < right.y_max : left.y_min < right.y_min;
+}
+
+void lineInsert(Line** head, Line* insert)
+{
+  Line* current;
+  if (*head == nullptr || (*head)->x >= insert->x) {
+    insert->next = *head;
+    *head = insert;
+  }
+  else {
+    current = *head;
+    while (current->next != nullptr && current->next->x < insert->x) {
+      current = current->next;
+    }
+    insert->next = current->next;
+    current->next = insert;
+  }
+}
+
+void lineRemove(Line** head, Line* remove)
+{
+  Line* current;
+  if (*head == nullptr) {
+    return;
+  }
+  else if (*head == remove) {
+    *head = (*head)->next;
+  }
+  else {
+    current = *head;
+    while (current->next != remove) {
+      current = current->next;
+      if (current == nullptr) return;
+    }
+    current->next = remove->next;
+    remove->next = nullptr;
+  }
+}
+
+void lineSort(Line** head, int count)
+{
+  if (head == nullptr || count <= 0) return;
+  Line* current, * t, * next, *previous;
+  int i, j;
+  bool swapped;
+  for (i = 0; i < count - 1; i++) {
+    current = *head;
+    previous = nullptr;
+    swapped = false;
+    for (j = 0; j < count - i - 1; j++) {
+      next = current->next;
+      if (current->x > next->x) {
+        t = next->next;
+        next->next = current;
+        current->next = t;
+        if (previous == nullptr) {
+          *head = next;
+        }
+        else {
+          previous->next = next;
+        }
+        swapped = true;
+        previous = next;
+      }
+      else {
+        previous = current;
+        current = current->next;
+      }
+    }
+    if (!swapped) break;
+  }
+}
 
 void loadIdentity(float *target) {
   memcpy(target, identity4x4, 16 * sizeof(float));
@@ -25,7 +99,7 @@ void matrixMult(float *target, const float *C, const float *M) {
   }
 }
 
-void transformVertex(const float *mat, Vertex* v) {
+void multVertex(const float *mat, Vertex* v) {
   Vertex tmp = {mat[0] * v->x + mat[4] * v->y + mat[8] * v->z + mat[12] * v->w,
                 mat[1] * v->x + mat[5] * v->y + mat[9] * v->z + mat[13] * v->w,
                 mat[2] * v->x + mat[6] * v->y + mat[10] * v->z + mat[14] * v->w,

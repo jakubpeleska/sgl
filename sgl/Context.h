@@ -24,13 +24,14 @@ public:
   bool isDrawing;
   bool depthEnabled;
   sglEElementType drawingMode;
+  sglEAreaMode areaMode;
   std::vector<Vertex> VAO;
 
   // Transformation properties
   sglEMatrixMode matrixMode;
   float *currentMatrix;
   bool transformChanged;
-  void updateTransformMatrix();
+  void updateTransformMatrix(bool fromCircle);
   std::stack<float *> *getCurrentStack();
   void setViewportTransform(int x, int y, int width, int height);
 
@@ -47,6 +48,7 @@ public:
   Context(int id, int width, int height);
 
   void draw();
+  void transformVertex(Vertex* v);
 
   /// <summary>
   /// Draws a circle relative to a center in the distance equal to the radius.
@@ -92,6 +94,7 @@ private:
   std::stack<float *> _transStacks[2];
   float *_viewportMatrix;
   float *_transformMatrix;
+  float *_fullTransformMatrix;
 
   /// <summary>
   /// Transforms all points in VAO according to the current matrix
@@ -115,7 +118,7 @@ private:
   /// Draws a points loop according to the points stored in VAO
   /// </summary>
   void _drawPoints();
-
+  void _drawCenter(Vertex* center);
   /// <summary>
   /// Draws lines according to the points stored in VAO
   /// </summary>
@@ -130,6 +133,12 @@ private:
   /// Draws a line loop according to the points stored in VAO
   /// </summary>
   void _drawLineLoop();
+  void _drawPolygon();
+  void _drawTriangles();
+  void _drawCircleBorder(Vertex* center, int radius);
+  void _drawArcBorder(Vertex* center, float radius, float from, float to);
+  void _drawArcFill(Vertex* center, float radius, float from, float to);
+  void _fillArea(std::vector<Vertex>* points);
 
   /// <summary>
   /// Computes and transforms eight points that are symmetrically spead in four quadrants from the center
@@ -144,13 +153,13 @@ private:
   /// Divides all coordinates by the fourth coordinate.
   /// </summary>
   /// <param name="v">Vertex to be transformed from homogeneous coordinates</param>
-  void fromHomogeneous(Vertex &v);
+  void fromHomogeneous(Vertex *v);
 
   /// <summary>
   /// Sets the loength of a vector/vertex to 1.
   /// </summary>
   /// <param name="v">Vertex to be normalized</param>
-  void normalize(Vertex &v);
+  void normalize(Vertex *v);
 
   bool checkBounds(int x, int y, int scale = 1);
 };

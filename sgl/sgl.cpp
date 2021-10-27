@@ -438,7 +438,17 @@ void sglColor3f(float r, float g, float b) {
   _contextManager->currentContext->drawColor = {r, g, b, 1};
 }
 
-void sglAreaMode(sglEAreaMode mode) {}
+void sglAreaMode(sglEAreaMode mode) {
+  if (!sglIsValidOperation()) {
+    setErrCode(SGL_INVALID_OPERATION);
+    return;
+  }
+  if (mode >= 0 && mode < 3) {
+    _contextManager->currentContext->areaMode = mode;
+  } else {
+    setErrCode(SGL_INVALID_ENUM);
+  }
+}
 
 void sglPointSize(float size) {
   if (!sglIsValidOperation()) {

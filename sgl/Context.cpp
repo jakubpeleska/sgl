@@ -1,141 +1,159 @@
 #define _USE_MATH_DEFINES
 
-#include <cstring>
+#include <algorithm>
 #include <cmath>
+#include <cstring>
+#include <set>
+#include <limits>
+
 #include "Context.h"
-#include <iostream>
+
 Context::Context(int id, int width, int height) {
-    this->id = id;
-    this->width = width;
-    this->height = height;
-    _bufferSize = width * height;
-    colorBuffer = new float[(int)(3 * width * height)];
+  this->id = id;
+  this->width = width;
+  this->height = height;
+  _bufferSize = width * height;
+  colorBuffer = new float[(int)(3 * width * height)];
     clearColor = { 0, 0, 0, 1 };
-    depthBuffer = new float[(int)(width * height)];
-    matrixMode = SGL_MODELVIEW;
-    isDrawing = false;
-    pointSize = 1;
+  depthBuffer = new float[(int)(width * height)];
+  matrixMode = SGL_MODELVIEW;
+  isDrawing = false;
+  pointSize = 1;
     _viewport = { 0, 0, width / 2, height / 2 };
-    _transStacks[0].push(new float[16]);
-    _transStacks[1].push(new float[16]);
-    currentMatrix = _transStacks[matrixMode].top();
-    _viewportMatrix = new float[16];
-    transformChanged = true;
-    _transformMatrix = new float[16];
-    drawColor = { 0,0,0 };
-    drawingMode = SGL_POINTS;
+  _transStacks[0].push(new float[16]);
+  _transStacks[1].push(new float[16]);
+  currentMatrix = _transStacks[matrixMode].top();
+  _viewportMatrix = new float[16];
+  transformChanged = true;
+  _transformMatrix = new float[16];
+  _fullTransformMatrix = new float[16];
+  drawColor = { 0,0,0 };
+  drawingMode = SGL_POINTS;
+  areaMode = SGL_FILL;
     depthEnabled = true;
 }
 
 void Context::draw() {
-    updateTransformMatrix();
-    _transformVAO();
-    switch (drawingMode) {
-    case SGL_POINTS:
-        _drawPoints();
-        break;
-    case SGL_LINES:
-        _drawLines();
-        break;
-    case SGL_LINE_STRIP:
-        _drawLineStrip();
-        break;
-    case SGL_LINE_LOOP:
-        this->_drawLineLoop();
-        break;
-    case SGL_TRIANGLES:
-    case SGL_POLYGON:
-    case SGL_AREA_LIGHT:
-        break;
-    default:
-        break;
-    }
-    this->VAO.clear();
+  updateTransformMatrix(false);
+  _transformVAO();
+  switch (drawingMode) {
+  case SGL_POINTS:
+    _drawPoints();
+    break;
+  case SGL_LINES:
+    _drawLines();
+    break;
+  case SGL_LINE_STRIP:
+    _drawLineStrip();
+    break;
+  case SGL_LINE_LOOP:
+     _drawLineLoop();
+    break;
+  case SGL_POLYGON:
+    _drawPolygon();
+    break;
+  case SGL_TRIANGLES:
+    _drawTriangles();
+    break;
+  case SGL_AREA_LIGHT:
+    break;
+  default:
+    break;
+  }
+  VAO.clear();
 }
 
 void Context::drawCircle(float cx, float cy, float cz, float radius) {
-    updateTransformMatrix();
+  updateTransformMatrix(true);
 
-    Vertex center = { cx, cy, cz, 1 };
-    transformVertex(_transformMatrix, &center);
-    int _cx = center.x, _cy = center.y;
-    radius *=
-        (float)sqrt((double)_transformMatrix[0] * (double)_transformMatrix[5] -
-            (double)_transformMatrix[1] * (double)_transformMatrix[4]);
-    int r = radius;
-    int deltaX = 3, deltaY = 2 * r - 2;
-    int p = 1 - r;
-    int x = 0, y = r;
-    while (x <= y) {
-        _draw8Points(x, y, center);
-        if (p >= 0) {
-            p -= deltaY;
-            deltaY -= 2;
-            y--;
-        }
-        p += deltaX;
-        deltaX += 2;
-        x++;
-    }
+  Vertex center = { cx, cy, cz, 1 };
+  transformVertex(&center);
+
+  if (areaMode == SGL_POINT) {
+    return _drawCenter(&center);
+  }
+  radius *=
+    (float)sqrt((double)_fullTransformMatrix[0] * (double)_fullTransformMatrix[5] -
+      (double)_fullTransformMatrix[1] * (double)_fullTransformMatrix[4]);
+  if (areaMode == SGL_LINE) {
+    _drawCircleBorder(&center, radius);
+  }
+  else {
+    int r = radius, r_2 = r * r;
+    for (int y = -r; y < r; y++)
+      for (int x = -r; x < r; x++)
+        if (x * x + y * y < r_2)
+          _drawPoint(center.x + x, center.y + y);
+  }
 }
 
 void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
-    updateTransformMatrix();
-    float step = 2 * M_PI / 40;
-    Vertex last = { cx + 1 * a, cy, cz, 1 };
-    transformVertex(_transformMatrix, &last);
+  updateTransformMatrix(false);
+
+  if (areaMode == SGL_POINT) {
+    Vertex center = { cx,cy,cz, 1 };
+    transformVertex(&center);
+    return _drawCenter(&center);
+  }
+  float step = 2 * M_PI / 40;
+  Vertex last = { cx + 1 * a, cy, cz, 1 };
+  transformVertex(&last);
+  if (areaMode == SGL_LINE) {
     for (int i = 1; i <= 40; i++) {
-        float angle = step * i;
-        Vertex v = { cx + (float)cos(angle) * a, cy + (float)sin(angle) * b, cz, 1 };
-        transformVertex(_transformMatrix, &v);
-        _drawLine(last.x, last.y, last.z, v.x, v.y, v.z);
-        last = v;
+      float angle = step * i;
+      Vertex v = { cx + (float)cos(angle) * a, cy + (float)sin(angle) * b, cz, 1 };
+      transformVertex(&v);
+      _drawLine(last.x, last.y, v.x, v.y);
+      last = v;
     }
+  }
+  else {
+    std::vector<Vertex> points;
+    points.push_back(last);
+    for (int i = 1; i < 40; i++) {
+      float angle = step * i;
+      Vertex v = { cx + (float)cos(angle) * a, cy + (float)sin(angle) * b, cz, 1 };
+      transformVertex(&v);
+      points.push_back(v);
+    }
+    _fillArea(&points);
+  }
 }
 
 void Context::drawArc(float cx, float cy, float cz, float radius, float from, float to) {
-    if (fabs(from - to) >= 2 * M_PI) {
-        drawEllipse(cx, cy, cz, radius, radius);
-    }
-    updateTransformMatrix();
-    float angle = from;
-    Vertex last = { cx + (float)cos(from) * radius, cy + (float)sin(from) * radius, cz, 1 }, v;
-    transformVertex(_transformMatrix, &last);
-    if (to < from) {
-        float step = -M_PI / 20.0;
-        while (angle > to) {
-            angle += step;
-            v = { cx + (float)cos(angle) * radius, cy + (float)sin(angle) * radius, cz, 1 };
-            transformVertex(_transformMatrix, &v);
-            _drawLine(last.x, last.y,last.z, v.x, v.y, v.z);
-            last = v;
-        }
-    }
-    else {
-        float step = M_PI / 20.0;
-        while (angle < to) {
-            angle += step;
-            v = { cx + (float)cos(angle) * radius, cy + (float)sin(angle) * radius, cz, 1 };
-            transformVertex(_transformMatrix, &v);
-            _drawLine(last.x, last.y, last.z, v.x, v.y, v.z);
-            last = v;
-        }
-    }
-    v = { cx + (float)cos(to) * radius, cy + (float)sin(to) * radius, cz, 1 };
-    transformVertex(_transformMatrix, &v);
-    _drawLine(last.x, last.y, last.z, v.x, v.y, v.z);
+  if(fabs(from-to) >= 2*M_PI){
+    drawEllipse(cx, cy, cz, radius, radius);
+  }
+  updateTransformMatrix(false);
+  Vertex center = { cx,cy,cz, 1 };
+  switch(areaMode) {
+    case SGL_POINT:
+      transformVertex(&center);
+      return _drawCenter(&center);
+    case SGL_LINE: 
+      return _drawArcBorder(&center, radius, from, to);
+    case SGL_POLYGON:
+    default:
+      return _drawArcFill(&center, radius, from, to);
+  }
 }
 
-void Context::updateTransformMatrix() {
-    if (!transformChanged) return;
-    float temp[16];
-    matrixMult(temp, _viewportMatrix, _transStacks[1].top());
-    matrixMult(_transformMatrix, temp, _transStacks[0].top());
-    transformChanged = false;
+void Context::updateTransformMatrix(bool fromCircle) {
+  if (!transformChanged) return;
+  matrixMult(_transformMatrix, _transStacks[1].top(), _transStacks[0].top());
+  if(fromCircle)
+    matrixMult(_fullTransformMatrix, _viewportMatrix, _transformMatrix);
+  transformChanged = false;
 }
 
-std::stack<float*>* Context::getCurrentStack() {
-    return &_transStacks[matrixMode];
+void Context::transformVertex(Vertex* v) {
+  multVertex(_transformMatrix, v);
+  fromHomogeneous(v);
+  multVertex(_viewportMatrix, v);
+}
+
+std::stack<float *> *Context::getCurrentStack() {
+  return &_transStacks[matrixMode];
 }
 
 void Context::setViewportTransform(int x, int y, int width, int height) {
@@ -155,28 +173,30 @@ void Context::setViewportTransform(int x, int y, int width, int height) {
 }
 
 Context::~Context(void) {
-    delete[] colorBuffer;
-    colorBuffer = nullptr;
-    delete[] depthBuffer;
-    depthBuffer = nullptr;
-    delete[] _viewportMatrix;
-    _viewportMatrix = nullptr;
-    delete[] _transformMatrix;
-    _transformMatrix = nullptr;
-    while (!_transStacks[0].empty()) {
-        delete[] _transStacks[0].top();
-        _transStacks[0].pop();
-    }
-    while (!_transStacks[1].empty()) {
-        delete[] _transStacks[1].top();
-        _transStacks[1].pop();
-    }
+  delete[] colorBuffer;
+  colorBuffer = nullptr;
+  delete[] depthBuffer;
+  depthBuffer = nullptr;
+  delete[] _viewportMatrix;
+  _viewportMatrix = nullptr;
+  delete[] _transformMatrix;
+  _transformMatrix = nullptr;
+  delete[] _fullTransformMatrix;
+  _fullTransformMatrix = nullptr;
+  while (!_transStacks[0].empty()) {
+    delete[] _transStacks[0].top();
+    _transStacks[0].pop();
+  }
+  while (!_transStacks[1].empty()) {
+    delete[] _transStacks[1].top();
+    _transStacks[1].pop();
+  }
 }
 
 void Context::_transformVAO() {
-    // Parallelization and vector operations possible here
-    for (size_t i = 0; i < VAO.size(); i++)
-        transformVertex(_transformMatrix, &VAO[i]);
+  // Parallelization and vector operations possible here
+  for (size_t i = 0; i < VAO.size(); i++)
+    transformVertex(&VAO[i]);
 }
 
 int Context::_getIndex(int x, int y, int scale) {
@@ -300,29 +320,227 @@ void Context::_drawPoints() {
     }
 }
 
-void Context::_drawLines() {
-    const int last = VAO.size() - 1;
-    for (int i = 0; i < last; i += 2) {
-        _drawLine(VAO[i].x, VAO[i].y, VAO[i].z, VAO[i + 1].x, VAO[i + 1].y, VAO[i+1].z);
+void Context::_drawCenter(Vertex* center) {
+  int cx = center->x, cy = center->y;
+  if (pointSize == 1) {
+    _drawPoint(cx, cy);
+  }
+  else {
+    int offset = pointSize / 2;
+    for (int x = 0; x < pointSize; x++) {
+      for (int y = 0; y < pointSize; y++) {
+        _drawPoint(cx + x - offset, cy + y - offset);
+      }
     }
+  }
+}
+
+void Context::_drawLines() {
+  if (areaMode == SGL_POINT) {
+    return _drawPoints();
+  }
+  const int last = VAO.size() - 1;
+  for (int i = 0; i < last; i += 2) {
+        _drawLine(VAO[i].x, VAO[i].y, VAO[i].z, VAO[i + 1].x, VAO[i + 1].y, VAO[i+1].z);
+  }
 }
 
 void Context::_drawLineStrip() {
-    const int last = VAO.size() - 1;
-    for (int i = 0; i < last; i++) {
+  if (areaMode == SGL_POINT) {
+    return _drawPoints();
+  }
+  const int last = VAO.size() - 1;
+  for (int i = 0; i < last; i++) {
         _drawLine(VAO[i].x, VAO[i].y, VAO[i].z, VAO[i + 1].x, VAO[i + 1].y, VAO[i+1].z);
-    }
+  }
 }
 
 void Context::_drawLineLoop() {
-    const int last = VAO.size() - 1;
-    for (int i = 0; i < last; i++) {
+  if (areaMode == SGL_POINT) {
+    return _drawPoints();
+  }
+  const int last = VAO.size() - 1;
+  for (int i = 0; i < last; i++) {
         _drawLine(VAO[i].x, VAO[i].y, VAO[i].z, VAO[i + 1].x, VAO[i + 1].y, VAO[i + 1].z);
-    }
+  }
     _drawLine(VAO[last].x, VAO[last].y, VAO[last].z, VAO[0].x, VAO[0].y, VAO[0].z);
 }
 
 void Context::_draw8Points(int x, int y, Vertex& center) {
+
+void Context::_drawTriangles() {
+  for (int i = 0; i < VAO.size(); i+=3) {
+    _drawLine(VAO[i].x, VAO[i].y, VAO[i + 1].x, VAO[i + 1].y);
+    _drawLine(VAO[i + 1].x, VAO[i + 1].y, VAO[i + 2].x, VAO[i + 2].y);
+    _drawLine(VAO[i + 2].x, VAO[i + 2].y, VAO[i].x, VAO[i].y);
+  }
+}
+
+void Context::_drawCircleBorder(Vertex* center, int r)
+{
+  int _cx = center->x, _cy = center->y;
+  int deltaX = 3, deltaY = 2 * r - 2;
+  int p = 1 - r;
+  int x = 0, y = r;
+  while (x <= y) {
+    _draw8Points(x, y, _cx, _cy);
+    if (p >= 0) {
+      p -= deltaY;
+      deltaY -= 2;
+      y--;
+    }
+    p += deltaX;
+    deltaX += 2;
+    x++;
+  }
+}
+
+void Context::_drawArcBorder(Vertex* center, float radius, float from, float to)
+{
+  float angle = from;
+  Vertex last = { center->x + (float)cos(from) * radius, center->y + (float)sin(from) * radius, center->z, 1 }, v;
+  transformVertex(&last);
+  if (to < from) {
+    float step = -M_PI / 20.0;
+    angle += step;
+    while (angle > to) {
+      v = { center->x + (float)cos(angle) * radius, center->y + (float)sin(angle) * radius, center->z, 1 };
+      transformVertex(&v);
+      _drawLine(last.x, last.y, v.x, v.y);
+      angle += step;
+      last = v;
+    }
+  }
+  else {
+    float step = M_PI / 20.0;
+    angle += step;
+    while (angle < to) {
+      v = { center->x + (float)cos(angle) * radius, center->y + (float)sin(angle) * radius, center->z, 1 };
+      transformVertex(&v);
+      _drawLine(last.x, last.y, v.x, v.y);
+      angle += step;
+      last = v;
+    }
+  }
+  v = { center->x + (float)cos(to) * radius, center->y + (float)sin(to) * radius, center->z, 1 };
+  transformVertex(&v);
+  _drawLine(last.x, last.y, v.x, v.y);
+}
+
+void Context::_drawArcFill(Vertex* center, float radius, float from, float to)
+{
+  std::vector<Vertex> points;
+  float angle = from;
+  Vertex v;
+  if (to < from) {
+    float step = -M_PI / 20.0;
+    while (angle > to) {
+      v = { center->x + (float)cos(angle) * radius, center->y + (float)sin(angle) * radius, center->z, 1 };
+      transformVertex(&v);
+      points.push_back(v);
+      angle += step;
+    }
+  }
+  else {
+    float step = M_PI / 20.0;
+    while (angle < to) {
+      v = { center->x + (float)cos(angle) * radius, center->y + (float)sin(angle) * radius, center->z, 1 };
+      transformVertex(&v);
+      points.push_back(v);
+      angle += step;
+    }
+  }
+  v = { center->x + (float)cos(to) * radius, center->y + (float)sin(to) * radius, center->z, 1 };
+  transformVertex(&v);
+  points.push_back(v);
+  transformVertex(center);
+  points.push_back(*center);
+  return _fillArea(&points);
+}
+
+Line _createLine(Vertex* v1, Vertex* v2, int* maxY, int* minY, std::set<int>* changeValues) {
+  int y0 = v1->y, y1 = v2->y, y_max, y_min;
+  changeValues->insert(y0);
+  changeValues->insert(y1);
+  float x;
+  if (y0 > y1) {
+    y_max = y0;
+    y_min = y1;
+    x = v2->x;
+  }
+  else {
+    y_max = y1;
+    y_min = y0;
+    x = v1->x;
+  }
+  if (y_max > *maxY) {
+    *maxY = y_max;
+  }
+  if (y_min < *minY) {
+    *minY = y_min;
+  }
+  float deltaX = (v1->x - v2->x) / (v1->y - v2->y);
+  return { y_min, y_max, x, deltaX, nullptr };
+}
+
+void Context::_fillArea(std::vector<Vertex>* points) {
+  if (points->size() <= 1) return;
+  std::vector<Line> lines;
+  const int last = points->size() - 1;
+  int maxY = std::numeric_limits<int>::min(), minY = std::numeric_limits<int>::max(), y;
+  std::set<int> changeValues;
+  for (int i = 0; i < last; i++) {
+    if ((int)points->at(i).y != (int)points->at(i + 1).y) {
+      lines.push_back(_createLine(&points->at(i), &points->at(i + 1), &maxY, &minY, &changeValues));
+    }
+  }
+  if ((int)points->at(0).y != (int)points->at(last).y) {
+    lines.push_back(_createLine(&points->at(last), &points->at(0), &maxY, &minY, &changeValues));
+  }
+  std::sort(lines.begin(), lines.end(), compareLines);
+  Line* head = nullptr;
+  int linesCount = lines.size(), currentSize = 0, start, end;
+  for (int i = 0; i < linesCount; i++) {
+    if (lines[i].y_min > minY) {
+      break;
+    } else {
+      lineInsert(&head, &lines[i]);
+      currentSize++;
+    }
+  }
+  y = minY;
+  while (y < maxY) {
+    Line* first = head;
+    while(first != nullptr) {
+      start = first->x;
+      end = round(first->next->x);
+      for (int x = start; x < end; x++) {
+        _drawPoint(x, y);
+      }
+      first->x += first->deltaX;
+      first->next->x += first->next->deltaX;
+      first = first->next->next;
+    }
+    y++;
+    if (changeValues.find(y) != changeValues.end()) {
+      Line* current = head, *t;
+      while (current != nullptr) {
+        t = current;
+        current = current->next;
+        t->next = nullptr;
+      }
+      head = nullptr;
+      currentSize = 0;
+      for (int i = 0; i < linesCount; i++) {
+        if (lines[i].y_min <= y && lines[i].y_max > y) {
+          lineInsert(&head, &lines[i]);
+          currentSize++;
+        }
+      }
+    }
+    else lineSort(&head, currentSize);
+  }
+}
 
         _drawPoint(center.x + x, center.y + y, center.z);
         _drawPoint(center.x - x, center.y + y, center.z);
@@ -334,22 +552,20 @@ void Context::_draw8Points(int x, int y, Vertex& center) {
         _drawPoint(center.x - y, center.y - x, center.z);
 }
 
-void Context::normalize(Vertex& v) {
-    if (!(v.w == 0.0 || v.w == 1.0))
-        return;
-    float size = sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-    if (size == 1.0)
-        return;
-    v.x /= size;
-    v.y /= size;
-    v.z /= size;
+void Context::normalize(Vertex *v) {
+  float size = sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
+  if (size == 1.0)
+    return;
+  v->x /= size;
+  v->y /= size;
+  v->z /= size;
 }
 
-void Context::fromHomogeneous(Vertex& v) {
-    if (v.w == 1 || v.w == 0)
-        return;
-    v.x /= v.w;
-    v.y /= v.w;
-    v.z /= v.w;
-    v.w = 1;
+void Context::fromHomogeneous(Vertex *v) {
+  if (v->w == 0 || v->w == 1)
+    return;
+  v->x /= v->w;
+  v->y /= v->w;
+  v->z /= v->w;
+  v->w = 1;
 }
