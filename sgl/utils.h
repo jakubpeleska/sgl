@@ -23,12 +23,22 @@ struct Viewport {
   int x, y, widthHalf, heightHalf;
 };
 
+struct Line {
+  int y_min, y_max;
+  float x, deltaX;  // slope = (By - Ay) / (Bx - Ax) == 1 / deltaX
+  Line* next;
+};
+
+bool compareLines(Line left, Line right);
+void lineInsert(Line** head, Line* insert);
+void lineRemove(Line** head, Line* remove);
+void lineSort(Line** head, int count);
 //---------------------------------------------------------------------------
 // Matrix operations
 //---------------------------------------------------------------------------
 void loadIdentity(float *target);
 void matrixMult(float *target, const float *A, const float *B);
-void transformVertex(const float *mat, Vertex* v);
+void multVertex(const float *mat, Vertex* v);
 void matrixTranslate(float *target, Vertex* t);
 void matrixScale(float *target, Vertex* s);
 void matrixRotate(float *target, float angle, float cx, float cy);
