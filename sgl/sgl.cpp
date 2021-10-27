@@ -453,9 +453,27 @@ void sglPointSize(float size) {
   _contextManager->currentContext->pointSize = size;
 }
 
-void sglEnable(sglEEnableFlags cap) {}
+void sglEnable(sglEEnableFlags cap) {
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+    if (cap & SGL_DEPTH_TEST)
+        _contextManager->currentContext->depthEnabled = true;
+    else
+        setErrCode(SGL_INVALID_ENUM);
+}
 
-void sglDisable(sglEEnableFlags cap) {}
+void sglDisable(sglEEnableFlags cap) {
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+    if (cap & SGL_DEPTH_TEST)
+        _contextManager->currentContext->depthEnabled = false;
+    else
+        setErrCode(SGL_INVALID_ENUM);
+}
 
 //---------------------------------------------------------------------------
 // RayTracing oriented functions
