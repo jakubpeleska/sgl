@@ -150,7 +150,7 @@ void sglClear(unsigned what) {
     }
   }
   if (what & SGL_DEPTH_BUFFER_BIT) {
-    std::fill(c->depthBuffer, c->depthBuffer + (size - 1), FLT_MAX);
+    std::fill(c->depthBuffer, c->depthBuffer + (size - 1), 0.0);
   }
 }
 
@@ -411,6 +411,9 @@ void sglFrustum(float left, float right, float bottom, float top, float near,
       matrix[12] = matrix[13] = matrix[15] = 0;
 
   sglMultMatrix(matrix);
+  _contextManager->currentContext->z_dTest_add = (near + far) / (far - near);
+  _contextManager->currentContext->z_dTest_mul = 2 * far * near / (far - near);
+
 }
 
 void sglViewport(int x, int y, int width, int height) {

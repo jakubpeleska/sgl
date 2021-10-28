@@ -35,6 +35,9 @@ public:
   std::stack<float *> *getCurrentStack();
   void setViewportTransform(int x, int y, int width, int height);
 
+  int z_dTest_add;
+  int z_dTest_mul;
+
   /* 
   * ------------------------------------ PUBLIC METHODS -----------------------------------------
   */
@@ -101,9 +104,11 @@ private:
   /// </summary>
   void _transformVAO();
 
-  void _drawPoint(int x, int y, int z);
+  void _drawPoint(int x, int y, float z);
 
   int _getIndex(int x, int y, int scale);
+
+  float _getValueForZBuffer(float z0, float z1, float param);
 
   /// <summary>
   /// Draws a line according to two vertices
@@ -112,7 +117,7 @@ private:
   /// <param name="y0">Y coordinate of the first vertex</param>
   /// <param name="x1">X coordinate of the second vertex</param>
   /// <param name="y1">Y coordinate of the second vertex</param>
-  void _drawLine(int x0, int y0, int z0, int x1, int y1, int z1);
+  void _drawLine(int x0, int y0, float z0, int x1, int y1, float z1);
 
   /// <summary>
   /// Draws a points loop according to the points stored in VAO
