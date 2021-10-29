@@ -504,10 +504,10 @@ void Context::_fillArea(std::vector<Vertex>& points) {
     while(first != nullptr) {
       start = first->x;
       end = round(first->next->x);
-      float z_param = 0, 
+      float z_param = 0,
             z_step = (first->z - first->next->z) / ((float)start - (float)end),
-            z0 = 1/ first->z, 
-            z1 = 1/ first->next->z;
+            z0 = 1 / first->z,
+            z1 = 1 / first->next->z;
       for (int x = start; x < end; x++) {
         _drawPoint(x, y, GET_DEPTH_VALUE(z0, z1, z_param));
         z_param += z_step;
@@ -520,8 +520,8 @@ void Context::_fillArea(std::vector<Vertex>& points) {
 
       first->z_step += first->deltaZ;
       first->next->z_step += first->next->deltaZ;
-      first->z = GET_DEPTH_VALUE(first->z0, first->z1, first->z_step);
-      first->next->z = GET_DEPTH_VALUE(first->next->z0, first->next->z1, first->next->z_step);
+      first->z = GET_DEPTH_VALUE(1 / first->z0, 1 / first->z1, first->z_step);
+      first->next->z = GET_DEPTH_VALUE(1 / first->next->z0, 1 / first->next->z1, first->next->z_step);
       
       first = first->next->next;
     }
