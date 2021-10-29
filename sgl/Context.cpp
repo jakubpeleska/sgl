@@ -18,7 +18,7 @@ Context::Context(int id, int width, int height) {
   colorBuffer = new float[(int)(3 * width * height)];
     clearColor = { 0, 0, 0, 1 };
   depthBuffer = new float[(int)(width * height)];
-  std::fill(depthBuffer, depthBuffer + (width * height - 1), 0.0);
+  std::fill(depthBuffer, depthBuffer + (width * height - 1), FLT_MAX);
   matrixMode = SGL_MODELVIEW;
   isDrawing = false;
   pointSize = 1;
@@ -119,7 +119,7 @@ void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
       transformVertex(&v);
       points.push_back(v);
     }
-    _fillArea(&points);
+    _fillArea(points);
   }
 }
 
@@ -208,8 +208,8 @@ void Context::_drawPoint(int x, int y, float z) {
     const int index = width * y + x;
     if (index < 0 || index >= _bufferSize) return;
     if (depthEnabled) {
-        z = 1 - 1 / z;
-        if (depthBuffer[index] > z)
+        z = 1 / z;
+        if (depthBuffer[index] < z)
             return;
         depthBuffer[index] = z;
     }
@@ -328,7 +328,7 @@ void Context::_drawPolygon()
         break;
     case SGL_FILL:
     default:
-        _fillArea(&VAO);
+        _fillArea(VAO);
         break;
     }
 }
@@ -432,23 +432,29 @@ void Context::_drawArcFill(Vertex* center, float radius, float from, float to)
   points.push_back(v);
   transformVertex(center);
   points.push_back(*center);
-  return _fillArea(&points);
+  return _fillArea(points);
 }
 
-Line _createLine(Vertex* v1, Vertex* v2, int* maxY, int* minY, std::set<int>* changeValues) {
-  int y0 = v1->y, y1 = v2->y, y_max, y_min;
+Line _createLine(Vertex& v1, Vertex& v2, int* maxY, int* minY, std::set<int>* changeValues) {
+  int y0 = v1.y, y1 = v2.y, y_max, y_min;
   changeValues->insert(y0);
   changeValues->insert(y1);
-  float x;
+  float x, z, z0, z1;
   if (y0 > y1) {
     y_max = y0;
     y_min = y1;
-    x = v2->x;
+    x = v2.x;
+    z = v1.z;
+    z0 = v1.z;
+    z1 = v2.z;
   }
   else {
     y_max = y1;
     y_min = y0;
-    x = v1->x;
+    x = v1.x;
+    z = v2.z;
+    z0 = v2.z;
+    z1 = v1.z;
   }
   if (y_max > *maxY) {
     *maxY = y_max;
@@ -456,27 +462,28 @@ Line _createLine(Vertex* v1, Vertex* v2, int* maxY, int* minY, std::set<int>* ch
   if (y_min < *minY) {
     *minY = y_min;
   }
-  float deltaX = (v1->x - v2->x) / (v1->y - v2->y);
-  return { y_min, y_max, x, deltaX, v1->z, v2->z, nullptr };
+  float deltaX = (v1.x - v2.x) / (v1.y - v2.y);
+  float deltaZ = (v1.z - v2.z) / (v1.y - v2.y);
+  return { y_min, y_max, x, deltaX, z, deltaZ, z0, z1, 0, nullptr };
 }
 
-void Context::_fillArea(std::vector<Vertex>* points) {
-  if (points->size() <= 1) return;
+void Context::_fillArea(std::vector<Vertex>& points) {
+  if (points.size() <= 1) return;
 
   // vector for pairs of points
   std::vector<Line> lines;
-  const int last = points->size() - 1;
+  const int last = points.size() - 1;
   int maxY = std::numeric_limits<int>::min(), minY = std::numeric_limits<int>::max(), y;
   std::set<int> changeValues;
 
   // fill lines container with values and sort them
   for (int i = 0; i < last; i++) {
-    if ((int)points->at(i).y != (int)points->at(i + 1).y) {
-      lines.push_back(_createLine(&points->at(i), &points->at(i + 1), &maxY, &minY, &changeValues));
+    if ((int)points[i].y != (int)points[i + 1].y) {
+      lines.push_back(_createLine(points[i], points[i + 1], &maxY, &minY, &changeValues));
     }
   }
-  if ((int)points->at(0).y != (int)points->at(last).y) {
-    lines.push_back(_createLine(&points->at(last), &points->at(0), &maxY, &minY, &changeValues));
+  if ((int)points[0].y != (int)points[last].y) {
+    lines.push_back(_createLine(points[last], points[0], &maxY, &minY, &changeValues));
   }
   std::sort(lines.begin(), lines.end(), compareLines);
 
@@ -497,13 +504,25 @@ void Context::_fillArea(std::vector<Vertex>* points) {
     while(first != nullptr) {
       start = first->x;
       end = round(first->next->x);
-      float z_param = 0, z_step = 1 / fabs((float)start - (float)end);
+      float z_param = 0, 
+            z_step = (first->z - first->next->z) / ((float)start - (float)end),
+            z0 = 1/ first->z, 
+            z1 = 1/ first->next->z;
       for (int x = start; x < end; x++) {
-        _drawPoint(x, y, GET_DEPTH_VALUE(1 / first->z0, 1 / first->next->z1, z_param));
+        _drawPoint(x, y, GET_DEPTH_VALUE(z0, z1, z_param));
         z_param += z_step;
       }
       first->x += first->deltaX;
       first->next->x += first->next->deltaX;
+
+      /*first->z += first->deltaZ;
+      first->next->z += first->next->deltaZ;*/
+
+      first->z_step += first->deltaZ;
+      first->next->z_step += first->next->deltaZ;
+      first->z = GET_DEPTH_VALUE(first->z0, first->z1, first->z_step);
+      first->next->z = GET_DEPTH_VALUE(first->next->z0, first->next->z1, first->next->z_step);
+      
       first = first->next->next;
     }
     y++;

@@ -139,7 +139,7 @@ private:
   void _drawCircleBorder(Vertex* center, int radius);
   void _drawArcBorder(Vertex* center, float radius, float from, float to);
   void _drawArcFill(Vertex* center, float radius, float from, float to);
-  void _fillArea(std::vector<Vertex>* points);
+  void _fillArea(std::vector<Vertex>& points);
 
   /// <summary>
   /// Computes and transforms eight points that are symmetrically spead in four quadrants from the center
