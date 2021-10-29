@@ -1,5 +1,7 @@
 #define _USE_MATH_DEFINES
 
+#define GET_DEPTH_VALUE(z0, z1, t) 1 / (z0 + t * (z1 - z0))
+
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -202,89 +204,21 @@ void Context::_transformVAO() {
     transformVertex(&VAO[i]);
 }
 
-int Context::_getIndex(int x, int y, int scale) {
-    const int index = (width * y + x) * scale; 
-    return (index < 0 || index >= _bufferSize * scale) ? -1 : index;
-}
-
 void Context::_drawPoint(int x, int y, float z) {
-    const int index = _getIndex(x, y , 3);
-    if (index < 0) return;
+    const int index = width * y + x;
+    if (index < 0 || index >= _bufferSize) return;
     if (depthEnabled) {
-        const int depthIdx = _getIndex(x, y, 1);
-        //z = z_dTest_add + z_dTest_mul / z;
         z = 1 - 1 / z;
-        if (depthBuffer[depthIdx] > z)
+        if (depthBuffer[index] > z)
             return;
-        depthBuffer[depthIdx] = z;
+        depthBuffer[index] = z;
     }
-    memcpy(colorBuffer + index, &drawColor, 12);
-}
-
-float Context::_getValueForZBuffer(float z0, float z1, float param) {
-    return 1 / (z0 + param * (z1 - z0));
+    memcpy(colorBuffer + (index * 3), &drawColor, 12);
 }
 
 void Context::_drawLine(int x0, int y0, float z0, int x1, int y1, float z1) {
     int deltaX = abs(x1 - x0) * 2, deltaY = abs(y1 - y0) * 2;
     int signX = x0 < x1 ? 1 : -1, signY = y0 < y1 ? 1 : -1;
-    /*
-    int x = x0, y = y0, z = z0;
-    if (deltaX < deltaY && deltaY > deltaZ) {
-        int p = deltaX - abs(y1 - y0), 
-            p_z = deltaZ - abs(y1 - y0);
-        while (y != y1) {
-            _drawPoint(x, y, z);
-            y += signY;
-            if (p >= 0) {
-                p -= deltaY;
-                x += signX;
-            }
-            if (p_z >= 0) {
-                p_z -= deltaY;
-                z += signZ;
-            }
-            p += deltaX;
-            p_z += deltaZ;
-        }
-    }
-    else if (deltaX > deltaY && deltaX > deltaZ){
-        int p = deltaY - abs(x1 - x0);
-        int p_z = deltaZ - abs(x1 - x0);
-        while (x != x1) {
-            _drawPoint(x, y, z);
-            x += signX;
-            if (p >= 0) {
-                p -= deltaX;
-                y += signY;
-            }
-            if (p_z >= 0) {
-                p_z -= deltaX;
-                z += signZ;
-            }
-            p += deltaY;
-            p_z += deltaZ;
-        }
-    }
-    else {
-        int p = deltaY - abs(z1 - z0);
-        int p_z = deltaX - abs(z1 - z0);
-        while (z != z1) {
-            _drawPoint(x, y, z);
-            z += signZ;
-            if (p >= 0) {
-                p -= deltaZ;
-                y += signY;
-            }
-            if (p_z >= 0) {
-                p_z -= deltaZ;
-                x += signX;
-            }
-            p += deltaY;
-            p_z += deltaX;
-        }
-    }
-    */
 
     int x = x0, y = y0;
     float z0_inv = 1 / z0, z1_inv = 1 / z1, z_param = 0, z_step;
@@ -293,7 +227,7 @@ void Context::_drawLine(int x0, int y0, float z0, int x1, int y1, float z1) {
         int p = deltaX - abs(y1 - y0);
         z_step = 1 / fabs((float)y0 - (float)y1);
         while (y != y1) {
-            _drawPoint(x, y, _getValueForZBuffer(z0_inv, z1_inv, z_param));
+            _drawPoint(x, y, GET_DEPTH_VALUE(z0_inv, z1_inv, z_param));
             z_param += z_step;
             y += signY;
             if (p >= 0) {
@@ -307,7 +241,7 @@ void Context::_drawLine(int x0, int y0, float z0, int x1, int y1, float z1) {
         int p = deltaY - abs(x1 - x0);
         z_step = 1 / fabs((float)x0 - (float)x1);
         while (x != x1) {
-            _drawPoint(x, y, _getValueForZBuffer(z0_inv, z1_inv, z_param));
+            _drawPoint(x, y, GET_DEPTH_VALUE(z0_inv, z1_inv, z_param));
             z_param += z_step;
             x += signX;
             if (p >= 0) {
@@ -338,15 +272,15 @@ void Context::_drawPoints() {
 }
 
 void Context::_drawCenter(Vertex* center) {
-  int cx = center->x, cy = center->y;
+  int cx = center->x, cy = center->y, cz = center->z;
   if (pointSize == 1) {
-    _drawPoint(cx, cy, center->z);
+    _drawPoint(cx, cy, cz);
   }
   else {
     int offset = pointSize / 2;
     for (int x = 0; x < pointSize; x++) {
       for (int y = 0; y < pointSize; y++) {
-        _drawPoint(cx + x - offset, cy + y - offset, center->z);
+        _drawPoint(cx + x - offset, cy + y - offset, cz);
       }
     }
   }
@@ -565,7 +499,7 @@ void Context::_fillArea(std::vector<Vertex>* points) {
       end = round(first->next->x);
       float z_param = 0, z_step = 1 / fabs((float)start - (float)end);
       for (int x = start; x < end; x++) {
-        _drawPoint(x, y, _getValueForZBuffer(1 / first->z0, 1 / first->z1, z_param));
+        _drawPoint(x, y, GET_DEPTH_VALUE(1 / first->z0, 1 / first->next->z1, z_param));
         z_param += z_step;
       }
       first->x += first->deltaX;

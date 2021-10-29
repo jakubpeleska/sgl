@@ -106,10 +106,6 @@ private:
 
   void _drawPoint(int x, int y, float z);
 
-  int _getIndex(int x, int y, int scale);
-
-  float _getValueForZBuffer(float z0, float z1, float param);
-
   /// <summary>
   /// Draws a line according to two vertices
   /// </summary>
@@ -165,6 +161,4 @@ private:
   /// </summary>
   /// <param name="v">Vertex to be normalized</param>
   void normalize(Vertex *v);
-
-  bool checkBounds(int x, int y, int scale = 1);
 };
