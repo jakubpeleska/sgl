@@ -150,7 +150,7 @@ void sglClear(unsigned what) {
     }
   }
   if (what & SGL_DEPTH_BUFFER_BIT) {
-    std::fill(c->depthBuffer, c->depthBuffer + (size - 1), FLT_MAX);
+    std::fill(c->depthBuffer, c->depthBuffer + (size - 1), -FLT_MAX);
   }
 }
 
@@ -411,6 +411,9 @@ void sglFrustum(float left, float right, float bottom, float top, float near,
       matrix[12] = matrix[13] = matrix[15] = 0;
 
   sglMultMatrix(matrix);
+  _contextManager->currentContext->z_dTest_add = (near + far) / (far - near);
+  _contextManager->currentContext->z_dTest_mul = 2 * far * near / (far - near);
+
 }
 
 void sglViewport(int x, int y, int width, int height) {
@@ -463,9 +466,27 @@ void sglPointSize(float size) {
   _contextManager->currentContext->pointSize = size;
 }
 
-void sglEnable(sglEEnableFlags cap) {}
+void sglEnable(sglEEnableFlags cap) {
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+    if (cap & SGL_DEPTH_TEST)
+        _contextManager->currentContext->depthEnabled = true;
+    else
+        setErrCode(SGL_INVALID_ENUM);
+}
 
-void sglDisable(sglEEnableFlags cap) {}
+void sglDisable(sglEEnableFlags cap) {
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+    if (cap & SGL_DEPTH_TEST)
+        _contextManager->currentContext->depthEnabled = false;
+    else
+        setErrCode(SGL_INVALID_ENUM);
+}
 
 //---------------------------------------------------------------------------
 // RayTracing oriented functions

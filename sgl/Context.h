@@ -22,6 +22,7 @@ public:
   Color drawColor;
   int pointSize;
   bool isDrawing;
+  bool depthEnabled;
   sglEElementType drawingMode;
   sglEAreaMode areaMode;
   std::vector<Vertex> VAO;
@@ -33,6 +34,9 @@ public:
   void updateTransformMatrix(bool fromCircle);
   std::stack<float *> *getCurrentStack();
   void setViewportTransform(int x, int y, int width, int height);
+
+  int z_dTest_add;
+  int z_dTest_mul;
 
   /* 
   * ------------------------------------ PUBLIC METHODS -----------------------------------------
@@ -100,7 +104,7 @@ private:
   /// </summary>
   void _transformVAO();
 
-  void _drawPoint(int x, int y);
+  void _drawPoint(int x, int y, float z);
 
   /// <summary>
   /// Draws a line according to two vertices
@@ -109,7 +113,7 @@ private:
   /// <param name="y0">Y coordinate of the first vertex</param>
   /// <param name="x1">X coordinate of the second vertex</param>
   /// <param name="y1">Y coordinate of the second vertex</param>
-  void _drawLine(int x0, int y0, int x1, int y1);
+  void _drawLine(int x0, int y0, float z0, int x1, int y1, float z1);
 
   /// <summary>
   /// Draws a points loop according to the points stored in VAO
@@ -135,17 +139,7 @@ private:
   void _drawCircleBorder(Vertex* center, int radius);
   void _drawArcBorder(Vertex* center, float radius, float from, float to);
   void _drawArcFill(Vertex* center, float radius, float from, float to);
-  void _fillArea(std::vector<Vertex>* points);
-
-  /// <summary>
-  /// Computes and transforms four points that are symmetrically spead in four quadrants from the center
-  /// </summary>
-  /// <param name="x">X coordinate of a vertex relative to a center</param>
-  /// <param name="y">Y coordinate of a vertex relative to a center</param>
-  /// <param name="cx">X coordinate of a center</param>
-  /// <param name="cy">Y coordinate of a center</param>
-  /// <param name="cz">Z coordinate of a center</param>
-  void _draw4Points(int x, int y, float cx, float cy, float cz);
+  void _fillArea(std::vector<Vertex>& points);
 
   /// <summary>
   /// Computes and transforms eight points that are symmetrically spead in four quadrants from the center
@@ -154,7 +148,7 @@ private:
   /// <param name="y">Y coordinate of a vertex relative to a center</param>
   /// <param name="cx">X coordinate of a center</param>
   /// <param name="cy">Y coordinate of a center</param>
-  void _draw8Points(int x, int y, int cx, int cy);
+  void _draw8Points(int x, int y, Vertex& center);
 
   /// <summary>
   /// Divides all coordinates by the fourth coordinate.
