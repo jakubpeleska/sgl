@@ -312,7 +312,7 @@ void sglTranslate(float x, float y, float z) {
   }
   _contextManager->currentContext->transformChanged = true;
   Vertex v = { x, y, z, 0 };
-  matrixTranslate(_contextManager->currentContext->currentMatrix, &v);
+  matrixTranslate(_contextManager->currentContext->currentMatrix, v);
 }
 
 void sglScale(float scalex, float scaley, float scalez) {
