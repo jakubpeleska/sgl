@@ -150,7 +150,7 @@ void sglClear(unsigned what) {
     }
   }
   if (what & SGL_DEPTH_BUFFER_BIT) {
-    std::fill(c->depthBuffer, c->depthBuffer + (size - 1), FLT_MAX);
+    std::fill(c->depthBuffer, c->depthBuffer + (size - 1), -FLT_MAX);
   }
 }
 

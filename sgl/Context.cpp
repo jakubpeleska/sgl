@@ -18,7 +18,6 @@ Context::Context(int id, int width, int height) {
   colorBuffer = new float[(int)(3 * width * height)];
     clearColor = { 0, 0, 0, 1 };
   depthBuffer = new float[(int)(width * height)];
-  std::fill(depthBuffer, depthBuffer + (width * height - 1), FLT_MAX);
   matrixMode = SGL_MODELVIEW;
   isDrawing = false;
   pointSize = 1;
@@ -135,7 +134,7 @@ void Context::drawArc(float cx, float cy, float cz, float radius, float from, fl
       return _drawCenter(&center);
     case SGL_LINE: 
       return _drawArcBorder(&center, radius, from, to);
-    case SGL_POLYGON:
+    case SGL_FILL:
     default:
       return _drawArcFill(&center, radius, from, to);
   }
@@ -208,8 +207,7 @@ void Context::_drawPoint(int x, int y, float z) {
     const int index = width * y + x;
     if (index < 0 || index >= _bufferSize) return;
     if (depthEnabled) {
-        z = 1 / z;
-        if (depthBuffer[index] < z)
+        if (depthBuffer[index] > z)
             return;
         depthBuffer[index] = z;
     }
@@ -346,7 +344,7 @@ void Context::_draw8Points(int x, int y, Vertex& center)
 }
 
 void Context::_drawTriangles() {
-  for (int i = 0; i < VAO.size(); i+=3) {
+  for (size_t i = 0; i < VAO.size(); i+=3) {
     _drawLine(VAO[i].x, VAO[i].y, VAO[i].z, VAO[i + 1].x, VAO[i + 1].y, VAO[i+1].z);
     _drawLine(VAO[i + 1].x, VAO[i + 1].y, VAO[i + 1].z, VAO[i + 2].x, VAO[i + 2].y, VAO[i + 2].z);
     _drawLine(VAO[i + 2].x, VAO[i + 2].y, VAO[i + 2].z, VAO[i].x, VAO[i].y, VAO[i].z);
@@ -355,7 +353,6 @@ void Context::_drawTriangles() {
 
 void Context::_drawCircleBorder(Vertex* center, int r)
 {
-  int _cx = center->x, _cy = center->y;
   int deltaX = 3, deltaY = 2 * r - 2;
   int p = 1 - r;
   int x = 0, y = r;
@@ -439,22 +436,18 @@ Line _createLine(Vertex& v1, Vertex& v2, int* maxY, int* minY, std::set<int>* ch
   int y0 = v1.y, y1 = v2.y, y_max, y_min;
   changeValues->insert(y0);
   changeValues->insert(y1);
-  float x, z, z0, z1;
+  float x, z;
   if (y0 > y1) {
     y_max = y0;
     y_min = y1;
     x = v2.x;
-    z = v1.z;
-    z0 = v1.z;
-    z1 = v2.z;
+    z = v2.z;
   }
   else {
     y_max = y1;
     y_min = y0;
     x = v1.x;
-    z = v2.z;
-    z0 = v2.z;
-    z1 = v1.z;
+    z = v1.z;
   }
   if (y_max > *maxY) {
     *maxY = y_max;
@@ -464,7 +457,7 @@ Line _createLine(Vertex& v1, Vertex& v2, int* maxY, int* minY, std::set<int>* ch
   }
   float deltaX = (v1.x - v2.x) / (v1.y - v2.y);
   float deltaZ = (v1.z - v2.z) / (v1.y - v2.y);
-  return { y_min, y_max, x, deltaX, z, deltaZ, z0, z1, 0, nullptr };
+  return { y_min, y_max, x, deltaX, z, deltaZ, nullptr };
 }
 
 void Context::_fillArea(std::vector<Vertex>& points) {
@@ -505,9 +498,10 @@ void Context::_fillArea(std::vector<Vertex>& points) {
       start = first->x;
       end = round(first->next->x);
       float z_param = 0,
-            z_step = (first->z - first->next->z) / ((float)start - (float)end),
+            z_step = 1 / ((float)end - (float)start),
             z0 = 1 / first->z,
             z1 = 1 / first->next->z;
+
       for (int x = start; x < end; x++) {
         _drawPoint(x, y, GET_DEPTH_VALUE(z0, z1, z_param));
         z_param += z_step;
@@ -515,13 +509,8 @@ void Context::_fillArea(std::vector<Vertex>& points) {
       first->x += first->deltaX;
       first->next->x += first->next->deltaX;
 
-      /*first->z += first->deltaZ;
-      first->next->z += first->next->deltaZ;*/
-
-      first->z_step += first->deltaZ;
-      first->next->z_step += first->next->deltaZ;
-      first->z = GET_DEPTH_VALUE(1 / first->z0, 1 / first->z1, first->z_step);
-      first->next->z = GET_DEPTH_VALUE(1 / first->next->z0, 1 / first->next->z1, first->next->z_step);
+      first->z += first->deltaZ;
+      first->next->z += first->next->deltaZ;
       
       first = first->next->next;
     }

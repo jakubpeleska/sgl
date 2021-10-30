@@ -25,7 +25,7 @@ struct Viewport {
 
 struct Line {
   int y_min, y_max;
-  float x, deltaX, z, deltaZ, z0, z1, z_step;  // slope = (By - Ay) / (Bx - Ax) == 1 / deltaX
+  float x, deltaX, z, deltaZ;  // slope = (By - Ay) / (Bx - Ax) == 1 / deltaX
   Line* next;
 };
 
