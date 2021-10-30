@@ -432,10 +432,8 @@ void Context::_drawArcFill(Vertex& center, float radius, float from, float to)
   return _fillArea(points);
 }
 
-Line _createLine(Vertex& v1, Vertex& v2, int& maxY, int& minY, std::set<int>& changeValues) {
+Line _createLine(Vertex& v1, Vertex& v2, int& maxY, int& minY) {
   int y_max, y_min;
-  changeValues.insert(v1.y);
-  changeValues.insert(v2.y);
   float x, z;
   if (v1.y > v2.y) {
     y_max = v1.y;
@@ -455,8 +453,6 @@ Line _createLine(Vertex& v1, Vertex& v2, int& maxY, int& minY, std::set<int>& ch
   if (y_min < minY) {
     minY = y_min;
   }
-  float deltaX = (v1.x - v2.x) / (v1.y - v2.y);
-  float deltaZ = (v1.z - v2.z) / (v1.y - v2.y);
   return { y_min, y_max, x, (v1.x - v2.x) / (v1.y - v2.y), z, (v1.z - v2.z) / (v1.y - v2.y), nullptr };
 }
 
@@ -472,11 +468,15 @@ void Context::_fillArea(std::vector<Vertex>& points) {
   // fill lines container with values and sort them
   for (int i = 0; i < last; i++) {
     if ((int)points[i].y != (int)points[i + 1].y) {
-      lines.push_back(_createLine(points[i], points[i + 1], maxY, minY, changeValues));
+      lines.push_back(_createLine(points[i], points[i + 1], maxY, minY));
+      changeValues.insert(points[i].y);
+      changeValues.insert(points[i + 1].y);
     }
   }
   if ((int)points[0].y != (int)points[last].y) {
-    lines.push_back(_createLine(points[last], points[0], maxY, minY, changeValues));
+    lines.push_back(_createLine(points[last], points[0], maxY, minY));
+    changeValues.insert(points[0].y);
+    changeValues.insert(points[last].y);
   }
   std::sort(lines.begin(), lines.end(), compareLines);
 
