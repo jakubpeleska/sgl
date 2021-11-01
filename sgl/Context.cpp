@@ -349,6 +349,22 @@ void Context::_drawTriangles() {
     _drawLine(VAO[i + 1].x, VAO[i + 1].y, VAO[i + 1].z, VAO[i + 2].x, VAO[i + 2].y, VAO[i + 2].z);
     _drawLine(VAO[i + 2].x, VAO[i + 2].y, VAO[i + 2].z, VAO[i].x, VAO[i].y, VAO[i].z);
   }
+  if (areaMode == SGL_FILL) {
+      std::vector<Vertex> points;
+      for (size_t i = 0; i < VAO.size(); i += 3) {
+          points.push_back(VAO[i]);
+          points.push_back(VAO[i + 1]);
+          points.push_back(VAO[i + 2]);
+          _fillTriangleArea(points);
+          points.clear();
+      }
+  }
+}
+
+void _fillTriangleArea(std::vector<Vertex>& points)
+{
+    // optimization of _fillArea
+    // TODO
 }
 
 void Context::_drawCircleBorder(Vertex& center, int r)
