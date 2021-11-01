@@ -204,8 +204,8 @@ void Context::_transformVAO() {
 }
 
 void Context::_drawPoint(int x, int y, float z) {
+    if (x < 0 || y < 0 || y >= height || x >= width) return;
     const int index = width * y + x;
-    if (index < 0 || index >= _bufferSize) return;
     if (depthEnabled) {
         if (depthBuffer[index] > z)
             return;
