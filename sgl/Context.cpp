@@ -355,7 +355,7 @@ void Context::_drawTriangles() {
           points.push_back(VAO[i]);
           points.push_back(VAO[i + 1]);
           points.push_back(VAO[i + 2]);
-          _fillTriangleArea(points);
+          _fillArea(points);
           points.clear();
       }
   }
