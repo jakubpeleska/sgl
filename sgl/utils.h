@@ -38,8 +38,8 @@ void lineSort(Line** head, int count);
 //---------------------------------------------------------------------------
 void loadIdentity(float *target);
 void matrixMult(float *target, const float *A, const float *B);
-void multVertex(const float *mat, Vertex* v);
-void matrixTranslate(float *target, Vertex* t);
+void multVertex(const float *mat, Vertex& v);
+void matrixTranslate(float *target, Vertex& t);
 void matrixScale(float *target, Vertex* s);
 void matrixRotate(float *target, float angle, float cx, float cy);
 /// <summary>

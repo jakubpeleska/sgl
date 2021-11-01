@@ -119,7 +119,7 @@ private:
   /// Draws a points loop according to the points stored in VAO
   /// </summary>
   void _drawPoints();
-  void _drawCenter(Vertex* center);
+  void _drawCenter(Vertex& center);
   /// <summary>
   /// Draws lines according to the points stored in VAO
   /// </summary>
@@ -136,9 +136,9 @@ private:
   void _drawLineLoop();
   void _drawPolygon();
   void _drawTriangles();
-  void _drawCircleBorder(Vertex* center, int radius);
-  void _drawArcBorder(Vertex* center, float radius, float from, float to);
-  void _drawArcFill(Vertex* center, float radius, float from, float to);
+  void _drawCircleBorder(Vertex& center, int radius);
+  void _drawArcBorder(Vertex& center, float radius, float from, float to);
+  void _drawArcFill(Vertex& center, float radius, float from, float to);
   void _fillArea(std::vector<Vertex>& points);
 
   /// <summary>
@@ -160,5 +160,5 @@ private:
   /// Sets the loength of a vector/vertex to 1.
   /// </summary>
   /// <param name="v">Vertex to be normalized</param>
-  void normalize(Vertex *v);
+  void normalize(Vertex &v);
 };
