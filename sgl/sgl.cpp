@@ -492,25 +492,83 @@ void sglDisable(sglEEnableFlags cap) {
 // RayTracing oriented functions
 //---------------------------------------------------------------------------
 
-void sglBeginScene() {}
+void sglBeginScene() 
+{
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+    _contextManager->currentContext->sceneOpened = true;
+}
 
-void sglEndScene() {}
+void sglEndScene() 
+{
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+    _contextManager->currentContext->clearScene();
+    _contextManager->currentContext->sceneOpened = false;
+    
+}
 
 void sglSphere(const float x, const float y, const float z,
-               const float radius) {}
+               const float radius)
+{
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+}
 
 void sglMaterial(const float r, const float g, const float b, const float kd,
                  const float ks, const float shine, const float T,
-                 const float ior) {}
+                 const float ior)
+{
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+}
 
 void sglPointLight(const float x, const float y, const float z, const float r,
-                   const float g, const float b) {}
+                   const float g, const float b) 
+{
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+}
 
-void sglRayTraceScene() {}
+void sglRayTraceScene() 
+{
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+}
 
-void sglRasterizeScene() {}
+void sglRasterizeScene() 
+{
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+}
 
-void sglEnvironmentMap(const int width, const int height, float *texels) {}
+void sglEnvironmentMap(const int width, const int height, float *texels) 
+{
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+}
 
 void sglEmissiveMaterial(const float r, const float g, const float b,
-                         const float c0, const float c1, const float c2) {}
+                         const float c0, const float c1, const float c2) 
+{
+    if (!sglIsValidOperation()) {
+        setErrCode(SGL_INVALID_OPERATION);
+        return;
+    }
+}

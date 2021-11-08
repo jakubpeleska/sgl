@@ -569,3 +569,11 @@ void Context::fromHomogeneous(Vertex *v) {
   v->z /= v->w;
   v->w = 1;
 }
+
+void Context::clearScene() 
+{
+    for (auto primitiv : scenePrimitives) {
+        delete(primitiv);
+    }
+    scenePrimitives.clear();
+}

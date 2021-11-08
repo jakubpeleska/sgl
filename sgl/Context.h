@@ -38,6 +38,10 @@ public:
   int z_dTest_add;
   int z_dTest_mul;
 
+  // Scene variables // prototype
+  std::vector<void*> scenePrimitives;
+  bool sceneOpened;
+
   /* 
   * ------------------------------------ PUBLIC METHODS -----------------------------------------
   */
@@ -85,6 +89,10 @@ public:
   /// <param name="from">Angle from which the arc will be drawn</param>
   /// <param name="to">Angle that stops the drawning of the arc</param>
   void drawArc(float cx, float cy, float cz, float radius, float from, float to);
+
+  void clearScene();
+
+
   ~Context();
   
   /*
@@ -161,4 +169,5 @@ private:
   /// </summary>
   /// <param name="v">Vertex to be normalized</param>
   void normalize(Vertex &v);
+
 };
