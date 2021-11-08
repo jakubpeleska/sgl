@@ -123,7 +123,7 @@ void Context::drawEllipse(float cx, float cy, float cz, float a, float b) {
 }
 
 void Context::drawArc(float cx, float cy, float cz, float radius, float from, float to) {
-  if(fabs(from-to) >= 2*M_PI){
+  if(std::fabs(from-to) >= 2*M_PI){
     drawEllipse(cx, cy, cz, radius, radius);
   }
   updateTransformMatrix(false);
@@ -215,15 +215,15 @@ void Context::_drawPoint(int x, int y, float z) {
 }
 
 void Context::_drawLine(int x0, int y0, float z0, int x1, int y1, float z1) {
-    int deltaX = abs(x1 - x0) * 2, deltaY = abs(y1 - y0) * 2;
+    int deltaX = std::abs(x1 - x0) * 2, deltaY = std::abs(y1 - y0) * 2;
     int signX = x0 < x1 ? 1 : -1, signY = y0 < y1 ? 1 : -1;
 
     int x = x0, y = y0;
     float z0_inv = 1 / z0, z1_inv = 1 / z1, z_param = 0, z_step;
 
     if (deltaX < deltaY) {
-        int p = deltaX - abs(y1 - y0);
-        z_step = 1 / fabs((float)y0 - (float)y1);
+        int p = deltaX - std::abs(y1 - y0);
+        z_step = 1 / std::fabs((float)y0 - (float)y1);
         while (y != y1) {
             _drawPoint(x, y, GET_DEPTH_VALUE(z0_inv, z1_inv, z_param));
             z_param += z_step;
@@ -236,8 +236,8 @@ void Context::_drawLine(int x0, int y0, float z0, int x1, int y1, float z1) {
         }
     }
     else {
-        int p = deltaY - abs(x1 - x0);
-        z_step = 1 / fabs((float)x0 - (float)x1);
+        int p = deltaY - std::abs(x1 - x0);
+        z_step = 1 / std::fabs((float)x0 - (float)x1);
         while (x != x1) {
             _drawPoint(x, y, GET_DEPTH_VALUE(z0_inv, z1_inv, z_param));
             z_param += z_step;
