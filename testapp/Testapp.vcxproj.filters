@@ -86,6 +86,12 @@
     <ClCompile Include="..\sgl\utils.cpp">
       <Filter>Source Files\sgl</Filter>
     </ClCompile>
+    <ClCompile Include="..\sgl\Light.cpp">
+      <Filter>Source Files\sgl</Filter>
+    </ClCompile>
+    <ClCompile Include="..\sgl\ScenePrimitive.cpp">
+      <Filter>Source Files\sgl</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\hdrloader.h">
@@ -113,6 +119,12 @@
       <Filter>Header Files\sgl</Filter>
     </ClInclude>
     <ClInclude Include="..\sgl\utils.h">
+      <Filter>Header Files\sgl</Filter>
+    </ClInclude>
+    <ClInclude Include="ScenePrimitive.h">
+      <Filter>Header Files\sgl</Filter>
+    </ClInclude>
+    <ClInclude Include="Light.h">
       <Filter>Header Files\sgl</Filter>
     </ClInclude>
   </ItemGroup>

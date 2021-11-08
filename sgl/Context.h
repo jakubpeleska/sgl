@@ -5,6 +5,8 @@
 
 #include "sgl.h"
 #include "utils.h"
+#include "../sgl/ScenePrimitive.h"
+#include "../sgl/Light.h"
 
 class Context {
 public:
@@ -39,9 +41,10 @@ public:
   int z_dTest_mul;
 
   // Scene variables // prototype
-  std::vector<void*> scenePrimitives;
+  std::vector<ScenePrimitive*> scenePrimitives;
+  std::vector<Light*> lights;
   bool sceneOpened;
-
+  Material currentMaterial;
   /* 
   * ------------------------------------ PUBLIC METHODS -----------------------------------------
   */

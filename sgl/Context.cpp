@@ -572,8 +572,10 @@ void Context::fromHomogeneous(Vertex *v) {
 
 void Context::clearScene() 
 {
-    for (auto primitiv : scenePrimitives) {
-        delete(primitiv);
-    }
+    for (auto prim : scenePrimitives)
+        delete(prim);
+    for (auto light : lights)
+        delete(light);
     scenePrimitives.clear();
+    lights.clear();
 }

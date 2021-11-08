@@ -529,6 +529,7 @@ void sglMaterial(const float r, const float g, const float b, const float kd,
         setErrCode(SGL_INVALID_OPERATION);
         return;
     }
+    _contextManager->currentContext->currentMaterial = {r, g, b, kd, ks, shine, T, ior};
 }
 
 void sglPointLight(const float x, const float y, const float z, const float r,

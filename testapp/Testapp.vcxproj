@@ -64,6 +64,8 @@
     <ClCompile Include="..\nffread.cpp" />
     <ClCompile Include="..\sgl\Context.cpp" />
     <ClCompile Include="..\sgl\ContextManager.cpp" />
+    <ClCompile Include="..\sgl\Light.cpp" />
+    <ClCompile Include="..\sgl\ScenePrimitive.cpp" />
     <ClCompile Include="..\sgl\sgl.cpp" />
     <ClCompile Include="..\sgl\utils.cpp" />
     <ClCompile Include="..\testapp.cpp" />
@@ -79,6 +81,8 @@
     <ClInclude Include="..\sgl\sgl.h" />
     <ClInclude Include="..\sgl\utils.h" />
     <ClInclude Include="..\timer.h" />
+    <ClInclude Include="Light.h" />
+    <ClInclude Include="ScenePrimitive.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>
