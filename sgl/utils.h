@@ -45,5 +45,5 @@ void matrixRotate(float *target, float angle, float cx, float cy);
 float dot(const Vertex& v1, const Vertex&v2);
 void reflectedDirection(const Vertex& normal, const Vertex& in, Vertex & out);
 void refractedDirection(const Vertex& normal, const Vertex& in, Vertex& out, float ior);
-float reflectivity(float a_theta, float ior);
-float transmissivity(float a_theta, float ior);
+float reflectivity(float cosTheta, float ior);
+float transmissivity(float cosTheta, float ior);
