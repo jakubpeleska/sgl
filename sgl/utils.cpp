@@ -127,22 +127,24 @@ void matrixScale(float *target, Vertex* s) {
 
 void matrixRotate(float *target, float angle, float cx, float cy) {}
 
+float dot(const Vertex& v1, const Vertex& v2) 
+{
+    return (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z) / (sqrt(v1.x * v1.x + v1.y * v1.y + v1.z * v1.z) * sqrt(v2.x * v2.x + v2.y * v2.y + v2.z * v2.z));
+}
 
-bool checkFidelityToArc(float fi, float r, int x, int y) {
-    // use thales's theorem to compute an angle from the x axis to the point on the circle
-    float b = sqrt(pow(2, x - r) + y * y);
-    //std::cout << b << ", r " << r << ", b/2r " << b / (2 * r) << std::endl;
-    float alpha = acos(b / (2 * r));
-    float pi = acos(0.0) * 2;
-    // by using the properties of the isosceles triangle, the seocnd angle equals to alpha and the angle we are looking for is 
-    // pi - alpha - alpha by the properties of an triangle
-    float theta = pi - 2 * alpha;
-    //std::cout << "x " << x << ", y " << y << ", r " << r << std::endl;
-    if (y < 0)
-        theta = 2 * pi - theta;
+void reflectedDirection(const Vertex& normal, const Vertex& in, Vertex& out)
+{
+    float scalar = 2 * dot(in, normal);
+    out.x = in.x - scalar * normal.x;
+    out.y = in.y - scalar * normal.y;
+    out.z = in.z - scalar * normal.z;
+}
 
-    std::cout << "theta " << theta / pi * 180 << ", fi " << fi/pi*180 << ", alpha " << alpha / pi * 180 << std::endl;
-    if (theta <= fi)
-        return true;
-    return false;
+void refractedDirection(const Vertex& normal, const Vertex& in, Vertex& out, float ior)
+{
+    float cosTheta = dot(normal, in);
+    float scalar = sqrt(1 - ior * ior * (1 - cosTheta * cosTheta)) + ior * cosTheta;
+    out.x = ior * in.x - scalar * normal.x;
+    out.y = ior * in.y - scalar * normal.y;
+    out.z = ior * in.z - scalar * normal.z;
 }

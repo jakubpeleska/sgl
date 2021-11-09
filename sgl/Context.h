@@ -95,6 +95,7 @@ public:
 
   void clearScene();
 
+  void rayTrace();
 
   ~Context();
   

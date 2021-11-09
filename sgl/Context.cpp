@@ -579,3 +579,8 @@ void Context::clearScene()
     scenePrimitives.clear();
     lights.clear();
 }
+
+void Context::rayTrace()
+{
+
+}
