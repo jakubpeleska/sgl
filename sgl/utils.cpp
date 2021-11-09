@@ -148,3 +148,16 @@ void refractedDirection(const Vertex& normal, const Vertex& in, Vertex& out, flo
     out.y = ior * in.y - scalar * normal.y;
     out.z = ior * in.z - scalar * normal.z;
 }
+
+float reflectivity(float cosTheta, float ior)
+{
+    float sinTheta = sin(acos(cosTheta)),
+          iorCosTheta = ior * cosTheta,
+          var = sqrt(1 - ior * ior * sinTheta * sinTheta);
+    return pow((iorCosTheta - var)/(iorCosTheta + var), 2);
+}
+
+float transmissivity(float cosTheta, float ior)
+{
+    return 1 - reflectivity(cosTheta, ior);
+}
