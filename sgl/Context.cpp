@@ -574,13 +574,13 @@ void Context::clearScene()
 {
     for (auto prim : scenePrimitives)
         delete(prim);
-    for (auto light : lights)
-        delete(light);
     scenePrimitives.clear();
     lights.clear();
 }
 
 void Context::rayTrace()
 {
-
+    // inversní matice na každý pixel inv(PV)
+    // iterace pres paprsky, ?seradit primitiva pres Z?
+    // pro prusecik spocitat barvu, zmena pomoci svetel
 }

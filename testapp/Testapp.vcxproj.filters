@@ -121,10 +121,10 @@
     <ClInclude Include="..\sgl\utils.h">
       <Filter>Header Files\sgl</Filter>
     </ClInclude>
-    <ClInclude Include="ScenePrimitive.h">
+    <ClInclude Include="..\sgl\Light.h">
       <Filter>Header Files\sgl</Filter>
     </ClInclude>
-    <ClInclude Include="Light.h">
+    <ClInclude Include="..\sgl\ScenePrimitive.h">
       <Filter>Header Files\sgl</Filter>
     </ClInclude>
   </ItemGroup>

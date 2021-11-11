@@ -1,4 +1,6 @@
 #pragma once
+#include "utils.h"
+
 struct Ray {
 	float orig[3];
 	float dir[3];
@@ -16,7 +18,7 @@ public:
 	}
 };
 
-class PointLight : Light
+class PointLight : public Light
 {
 public:
 	float x, y, z;
@@ -29,12 +31,12 @@ public:
 	}
 };
 
-class DirectionalLight : Light
+class DirectionalLight : public Light
 {
 
 };
 
-class SpotLight : Light
+class SpotLight : public Light
 {
 
 };

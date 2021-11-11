@@ -519,6 +519,7 @@ void sglSphere(const float x, const float y, const float z,
         setErrCode(SGL_INVALID_OPERATION);
         return;
     }
+    
 }
 
 void sglMaterial(const float r, const float g, const float b, const float kd,
@@ -529,7 +530,14 @@ void sglMaterial(const float r, const float g, const float b, const float kd,
         setErrCode(SGL_INVALID_OPERATION);
         return;
     }
-    _contextManager->currentContext->currentMaterial = {r, g, b, kd, ks, shine, T, ior};
+    for (Material m : _contextManager->currentContext->materials) {
+        if (m.r == r && m.g == g && m.b == b && m.ior == ior && m.Kd == kd && m.Ks == ks && m.shininess == shine && m.tr == T) {
+            _contextManager->currentContext->currentMaterial = &m;
+            return;
+        }
+    }
+    _contextManager->currentContext->materials.push_back(Material{ r, g, b, kd, ks, shine, T, ior });
+    _contextManager->currentContext->currentMaterial = &_contextManager->currentContext->materials.back();
 }
 
 void sglPointLight(const float x, const float y, const float z, const float r,
@@ -539,6 +547,7 @@ void sglPointLight(const float x, const float y, const float z, const float r,
         setErrCode(SGL_INVALID_OPERATION);
         return;
     }
+    _contextManager->currentContext->lights.push_back(PointLight(x, y, z, r, g, b));
 }
 
 void sglRayTraceScene() 

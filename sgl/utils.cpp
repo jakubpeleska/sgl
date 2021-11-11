@@ -154,10 +154,94 @@ float reflectivity(float cosTheta, float ior)
     float sinTheta = sin(acos(cosTheta)),
           iorCosTheta = ior * cosTheta,
           var = sqrt(1 - ior * ior * sinTheta * sinTheta);
-    return pow((iorCosTheta - var)/(iorCosTheta + var), 2);
+    return powf((iorCosTheta - var)/(iorCosTheta + var), 2);
 }
 
 float transmissivity(float cosTheta, float ior)
 {
     return 1 - reflectivity(cosTheta, ior);
+}
+
+void inverse(float* matrix, float * invMat)
+{
+    float det = determinant(matrix, 4);
+    float adjMat[16];
+    adj(matrix, adjMat);
+    transposeMatrix(adjMat);
+    for (int i = 0; i < 16; i+=1) {
+        invMat[i] = adjMat[i] / det;
+    }
+}
+
+float findCofactor(float* matrix, int row, int col)
+{
+    float cofactor;
+    // prepare values for computing the determinant of 3x3 matrix with the diagonal rule
+    float vals[6] = { 1.0, 1.0, 1.0, -1.0, -1.0, -1.0 };
+    // get determinant of the remaining 3x3 matrix
+    for (int c = 0; c < 4; c += 1) {
+        int idx = 0;
+        if (c == col) continue;
+        for (int r = 0; r < 4; r += 1) {
+            if (r == row) continue;
+            vals[(idx - c) % 3] *= matrix[4 * (c + 1) + r];
+            vals[(c + idx + 1) % 3] *= matrix[4 * (c + 1) + r];
+            idx += 1;
+        }
+    }
+    for (int i = 0; i < 6; i += 1) {
+        cofactor += vals[i];
+    }
+
+    return cofactor;
+}
+
+void adj(float* matrix, float* adjMat)
+{
+    for (int c = 0; c < 4; c += 1) {
+        int sign = pow(-1, c);
+        for (int r = 0; r < 4; r += 1) {
+            adjMat[4 * c + r] = sign * findCofactor(matrix, r, c);
+            sign *= -1;
+        }
+    }
+}
+
+float determinant(float* matrix, int deg)
+{
+    float ret = 0, int sign = 1;
+    for (int i = 0; i < 4; i += 1) { // go through the first column | indices 0,1,2,3
+        float multiplier = matrix[i] * sign;
+        sign *= -1;
+        if (multiplier == 0.0)
+            continue;
+        // prepare values for computing the determinant of 3x3 matrix with the diagonal rule
+        float vals[6] = {1.0, 1.0, 1.0, -1.0, -1.0, -1.0};
+        // get determinant of the remaining 3x3 matrix
+        for (int c = 0; c < 3; c += 1) {
+            int idx = 0;
+            for (int r = 0; r < 4; r += 1) {
+                if (r == i) continue;
+                vals[(idx - c) % 3] *= matrix[4 * (c + 1) + r];
+                vals[(c + idx + 1) % 3] *= matrix[4 * (c + 1) + r];
+                idx += 1;
+            }
+        }
+        for (int i = 0; i < 6; i += 1) {
+            ret += vals[i];
+        }
+    }
+    return ret;
+}
+
+void transposeMatrix(float* matrix)
+{
+    for (int i = 0; i < 3; i+=1) {          // we do not need to do the last row, it is already switched when we get there
+        for (int j = i + 1; j < 4; j += 1) {
+            int idx1 = 4 * i + j, idx2 = 4 * j +i;
+            float tmp = matrix[idx1];
+            matrix[idx1] = matrix[idx2];
+            matrix[idx2] = tmp;
+        }
+    }
 }

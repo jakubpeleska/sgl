@@ -78,11 +78,11 @@
     <ClInclude Include="..\nffwrite.h" />
     <ClInclude Include="..\sgl\Context.h" />
     <ClInclude Include="..\sgl\ContextManager.h" />
+    <ClInclude Include="..\sgl\Light.h" />
+    <ClInclude Include="..\sgl\ScenePrimitive.h" />
     <ClInclude Include="..\sgl\sgl.h" />
     <ClInclude Include="..\sgl\utils.h" />
     <ClInclude Include="..\timer.h" />
-    <ClInclude Include="Light.h" />
-    <ClInclude Include="ScenePrimitive.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

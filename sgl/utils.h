@@ -47,3 +47,6 @@ void reflectedDirection(const Vertex& normal, const Vertex& in, Vertex & out);
 void refractedDirection(const Vertex& normal, const Vertex& in, Vertex& out, float ior);
 float reflectivity(float cosTheta, float ior);
 float transmissivity(float cosTheta, float ior);
+void inverse(float* matrix);
+void adj(float* matrix, float* adjMat);
+float determinant(float* matrix, int deg);

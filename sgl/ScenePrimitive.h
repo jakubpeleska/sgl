@@ -1,8 +1,16 @@
 #pragma once
+#include "utils.h"
 
 struct Material 
 {
-	float r, g, b, Kd, Ks, shininess, tr, ior;
+	float r;
+	float g;
+	float b;
+	float Kd;
+	float Ks;
+	float shininess;
+	float tr;
+	float ior;
 };
 
 struct EmissiveMaterial : Material
@@ -12,19 +20,16 @@ struct EmissiveMaterial : Material
 
 class ScenePrimitive
 {
-	Material material;
+	Material* material;
 
-	void collider();
+	void virtual collider();
 };
-
+/*
 class Sphere : ScenePrimitive {
-
-};
-
-class Polygon : ScenePrimitive {
-
-};
+	float x, y, z, rad;
+	Sphere(float x, float y, z, rad, Material* m);
+};*/
 
 class Triangle : ScenePrimitive {
-
+	Vertex p1, p2, p3;
 };

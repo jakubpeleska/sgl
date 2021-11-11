@@ -11,8 +11,8 @@
 // #define USE_GUI
 //#define TEST0
 //#define TEST1
-#define TEST2
-//#define TEST3
+//#define TEST2
+#define TEST3
 //#define TEST4
 //#define TEST5
 
@@ -84,6 +84,8 @@
 #include "timer.h"
 #include "nffread.h"
 #include "nffstore.h"
+
+#include <direct.h>
 
 using namespace std;
 
@@ -881,6 +883,7 @@ float RayTraceScene(const char *scenename)
 
   FILE *f = fopen(scenename,"rt");
   if (!f) {
+    cout << _getcwd(NULL, 0) << endl;
     cerr << "Could not open " << scenename << " for reading." << std::endl;
     return 0;
   }

@@ -2,11 +2,11 @@
 
 #include <stack>
 #include <vector>
-
+#include <list>
 #include "sgl.h"
 #include "utils.h"
-#include "../sgl/ScenePrimitive.h"
-#include "../sgl/Light.h"
+#include "ScenePrimitive.h"
+#include "Light.h"
 
 class Context {
 public:
@@ -42,9 +42,10 @@ public:
 
   // Scene variables // prototype
   std::vector<ScenePrimitive*> scenePrimitives;
-  std::vector<Light*> lights;
+  std::vector<Light> lights;
+  std::list<Material> materials;
   bool sceneOpened;
-  Material currentMaterial;
+  Material* currentMaterial;
   /* 
   * ------------------------------------ PUBLIC METHODS -----------------------------------------
   */
