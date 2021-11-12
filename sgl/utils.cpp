@@ -132,6 +132,11 @@ float dot(const Vertex& v1, const Vertex& v2)
     return (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z) / (sqrt(v1.x * v1.x + v1.y * v1.y + v1.z * v1.z) * sqrt(v2.x * v2.x + v2.y * v2.y + v2.z * v2.z));
 }
 
+float dot(const vec3& v1, const vec3& v2)
+{
+    return (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z) / (sqrt(v1.x * v1.x + v1.y * v1.y + v1.z * v1.z) * sqrt(v2.x * v2.x + v2.y * v2.y + v2.z * v2.z));
+}
+
 void reflectedDirection(const Vertex& normal, const Vertex& in, Vertex& out)
 {
     float scalar = 2 * dot(in, normal);
@@ -162,86 +167,93 @@ float transmissivity(float cosTheta, float ior)
     return 1 - reflectivity(cosTheta, ior);
 }
 
-void inverse(float* matrix, float * invMat)
+// inverse matrix computation using gauss_jacobi method 
+ // source: N.R. in C
+ // if matrix is regular = computatation successfull = returns 0
+ // in case of singular matrix returns 1
+int invert(float* x)
 {
-    float det = determinant(matrix, 4);
-    float adjMat[16];
-    adj(matrix, adjMat);
-    transposeMatrix(adjMat);
-    for (int i = 0; i < 16; i+=1) {
-        invMat[i] = adjMat[i] / det;
-    }
+	int indxc[4], indxr[4], ipiv[4];
+	int i, icol, irow, j, k, l, ll, n;
+	float big, dum, pivinv, temp;
+	// satisfy the compiler
+	icol = irow = 0;
+
+	// the size of the matrix
+	n = 4;
+
+	for (j = 0; j < n; j++) /* zero pivots */
+		ipiv[j] = 0;
+
+	for (i = 0; i < n; i++)
+	{
+		big = 0.0;
+		for (j = 0; j < n; j++)
+			if (ipiv[j] != 1)
+				for (k = 0; k < n; k++)
+				{
+					if (ipiv[k] == 0)
+					{
+						if (fabs(x[k + n * j]) >= big)
+						{
+							big = fabs(x[k + n * j]);
+							irow = j;
+							icol = k;
+						}
+					}
+					else
+						if (ipiv[k] > 1)
+							return 1; /* singular matrix */
+				}
+		++(ipiv[icol]);
+		if (irow != icol)
+		{
+			for (l = 0; l < n; l++)
+			{
+				temp = x[l + n * icol];
+				x[l + n * icol] = x[l + n * irow];
+				x[l + n * irow] = temp;
+			}
+		}
+		indxr[i] = irow;
+		indxc[i] = icol;
+		if (x[icol+ n * icol] == 0.0)
+			return 1; /* singular matrix */
+
+		pivinv = 1.0 / x[icol + n *icol];
+		x[icol + n * icol] = 1.0;
+		for (l = 0; l < n; l++)
+			x[l + n * icol] = x[l + n * icol] * pivinv;
+
+		for (ll = 0; ll < n; ll++)
+			if (ll != icol)
+			{
+				dum = x[icol + n * ll];
+				x[icol + n * ll] = 0.0;
+				for (l = 0; l < n; l++)
+					x[l + n * ll] = x[l + n * ll] - x[l + n * icol] * dum;
+			}
+	}
+	for (l = n; l--; )
+	{
+		if (indxr[l] != indxc[l])
+			for (k = 0; k < n; k++)
+			{
+				temp = x[indxr[l] + n * k];
+				x[indxr[l] + n * k] = x[indxc[l] + n * k];
+				x[indxc[l] + n * k] = temp;
+			}
+	}
+
+	return 0; // matrix is regular .. inversion has been succesfull
 }
 
-float findCofactor(float* matrix, int row, int col)
+vec3 vec3::operator +(const vec3& v) const
 {
-    float cofactor;
-    // prepare values for computing the determinant of 3x3 matrix with the diagonal rule
-    float vals[6] = { 1.0, 1.0, 1.0, -1.0, -1.0, -1.0 };
-    // get determinant of the remaining 3x3 matrix
-    for (int c = 0; c < 4; c += 1) {
-        int idx = 0;
-        if (c == col) continue;
-        for (int r = 0; r < 4; r += 1) {
-            if (r == row) continue;
-            vals[(idx - c) % 3] *= matrix[4 * (c + 1) + r];
-            vals[(c + idx + 1) % 3] *= matrix[4 * (c + 1) + r];
-            idx += 1;
-        }
-    }
-    for (int i = 0; i < 6; i += 1) {
-        cofactor += vals[i];
-    }
-
-    return cofactor;
+    return vec3(x + v.x, y + v.y, z + v.z);
 }
 
-void adj(float* matrix, float* adjMat)
+vec3 vec3::operator -(const vec3& v) const
 {
-    for (int c = 0; c < 4; c += 1) {
-        int sign = pow(-1, c);
-        for (int r = 0; r < 4; r += 1) {
-            adjMat[4 * c + r] = sign * findCofactor(matrix, r, c);
-            sign *= -1;
-        }
-    }
-}
-
-float determinant(float* matrix, int deg)
-{
-    float ret = 0, int sign = 1;
-    for (int i = 0; i < 4; i += 1) { // go through the first column | indices 0,1,2,3
-        float multiplier = matrix[i] * sign;
-        sign *= -1;
-        if (multiplier == 0.0)
-            continue;
-        // prepare values for computing the determinant of 3x3 matrix with the diagonal rule
-        float vals[6] = {1.0, 1.0, 1.0, -1.0, -1.0, -1.0};
-        // get determinant of the remaining 3x3 matrix
-        for (int c = 0; c < 3; c += 1) {
-            int idx = 0;
-            for (int r = 0; r < 4; r += 1) {
-                if (r == i) continue;
-                vals[(idx - c) % 3] *= matrix[4 * (c + 1) + r];
-                vals[(c + idx + 1) % 3] *= matrix[4 * (c + 1) + r];
-                idx += 1;
-            }
-        }
-        for (int i = 0; i < 6; i += 1) {
-            ret += vals[i];
-        }
-    }
-    return ret;
-}
-
-void transposeMatrix(float* matrix)
-{
-    for (int i = 0; i < 3; i+=1) {          // we do not need to do the last row, it is already switched when we get there
-        for (int j = i + 1; j < 4; j += 1) {
-            int idx1 = 4 * i + j, idx2 = 4 * j +i;
-            float tmp = matrix[idx1];
-            matrix[idx1] = matrix[idx2];
-            matrix[idx2] = tmp;
-        }
-    }
+    return vec3(x - v.x, y - v.y, z - v.z);
 }

@@ -531,12 +531,12 @@ void sglMaterial(const float r, const float g, const float b, const float kd,
         return;
     }
     for (Material m : _contextManager->currentContext->materials) {
-        if (m.r == r && m.g == g && m.b == b && m.ior == ior && m.Kd == kd && m.Ks == ks && m.shininess == shine && m.tr == T) {
+        if (m.rgb.x == r && m.rgb.y == g && m.rgb.z == b && m.ior == ior && m.Kd == kd && m.Ks == ks && m.shininess == shine && m.tr == T) {
             _contextManager->currentContext->currentMaterial = &m;
             return;
         }
     }
-    _contextManager->currentContext->materials.push_back(Material{ r, g, b, kd, ks, shine, T, ior });
+    _contextManager->currentContext->materials.push_back(Material{ vec3(r, g, b), kd, ks, shine, T, ior });
     _contextManager->currentContext->currentMaterial = &_contextManager->currentContext->materials.back();
 }
 
