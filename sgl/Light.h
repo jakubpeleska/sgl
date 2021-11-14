@@ -1,11 +1,6 @@
 #pragma once
 #include "utils.h"
 
-struct Ray {
-	float orig[3];
-	float dir[3];
-};
-
 class Light
 {
 public:

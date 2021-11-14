@@ -11,8 +11,9 @@
 #include <iostream>
 #include <cmath>
 
-#include "ContextManager.h"
 #include "sgl.h"
+#include "ContextManager.h"
+#include "ScenePrimitive.h"
 #include "utils.h"
 
 //---------------------------------------------------------------------------
@@ -175,7 +176,16 @@ void sglEnd(void) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
-  c->draw();
+  if (c->sceneOpened && c->drawingMode == SGL_POLYGON) {
+    auto VAO = c->VAO;
+    for (size_t i = 0; i < c->VAO.size(); i += 3) {
+      c->scenePrimitives.push_back(new Triangle(c->VAO[i], c->VAO[i + 1], c->VAO[i + 2], c->currentMaterial));
+    }
+    c->VAO.clear();
+  }
+  else {
+    c->draw();
+  }
   c->isDrawing = false;
 }
 
@@ -311,7 +321,7 @@ void sglTranslate(float x, float y, float z) {
     return;
   }
   _contextManager->currentContext->transformChanged = true;
-  Vertex v = { x, y, z, 0 };
+  vec4 v = { x, y, z, 0 };
   matrixTranslate(_contextManager->currentContext->currentMatrix, v);
 }
 
@@ -321,7 +331,7 @@ void sglScale(float scalex, float scaley, float scalez) {
     return;
   }
   _contextManager->currentContext->transformChanged = true;
-  Vertex v = { scalex, scaley, scalez, 1 };
+  vec4 v = { scalex, scaley, scalez, 1 };
   matrixScale(_contextManager->currentContext->currentMatrix, &v);
 }
 
@@ -498,6 +508,7 @@ void sglBeginScene()
         setErrCode(SGL_INVALID_OPERATION);
         return;
     }
+    _contextManager->currentContext->clearScene();
     _contextManager->currentContext->sceneOpened = true;
 }
 
@@ -507,19 +518,17 @@ void sglEndScene()
         setErrCode(SGL_INVALID_OPERATION);
         return;
     }
-    _contextManager->currentContext->clearScene();
     _contextManager->currentContext->sceneOpened = false;
-    
 }
 
-void sglSphere(const float x, const float y, const float z,
-               const float radius)
+void sglSphere(const float x, const float y, const float z,const float radius)
 {
-    if (!sglIsValidOperation()) {
-        setErrCode(SGL_INVALID_OPERATION);
-        return;
-    }
-    
+  auto context = _contextManager->currentContext;
+  if (!sglIsValidOperation() || !context->sceneOpened) {
+    setErrCode(SGL_INVALID_OPERATION);
+    return;
+  }
+  context->scenePrimitives.push_back(new Sphere(x, y, z, radius, context->currentMaterial));
 }
 
 void sglMaterial(const float r, const float g, const float b, const float kd,
@@ -530,12 +539,6 @@ void sglMaterial(const float r, const float g, const float b, const float kd,
         setErrCode(SGL_INVALID_OPERATION);
         return;
     }
-    for (Material m : _contextManager->currentContext->materials) {
-        if (m.rgb.x == r && m.rgb.y == g && m.rgb.z == b && m.ior == ior && m.Kd == kd && m.Ks == ks && m.shininess == shine && m.tr == T) {
-            _contextManager->currentContext->currentMaterial = &m;
-            return;
-        }
-    }
     _contextManager->currentContext->materials.push_back(Material{ vec3(r, g, b), kd, ks, shine, T, ior });
     _contextManager->currentContext->currentMaterial = &_contextManager->currentContext->materials.back();
 }
@@ -543,27 +546,31 @@ void sglMaterial(const float r, const float g, const float b, const float kd,
 void sglPointLight(const float x, const float y, const float z, const float r,
                    const float g, const float b) 
 {
-    if (!sglIsValidOperation()) {
-        setErrCode(SGL_INVALID_OPERATION);
-        return;
-    }
-    _contextManager->currentContext->lights.push_back(PointLight(x, y, z, r, g, b));
+  auto context = _contextManager->currentContext;
+  if (!sglIsValidOperation() || !context->sceneOpened) {
+    setErrCode(SGL_INVALID_OPERATION);
+    return;
+  }
+  _contextManager->currentContext->lights.push_back(PointLight(x, y, z, r, g, b));
 }
 
 void sglRayTraceScene() 
 {
-    if (!sglIsValidOperation()) {
-        setErrCode(SGL_INVALID_OPERATION);
-        return;
-    }
+  auto context = _contextManager->currentContext;
+  if (!sglIsValidOperation() || context->sceneOpened) {
+    setErrCode(SGL_INVALID_OPERATION);
+    return;
+  }
+  context->rayTrace();
 }
 
 void sglRasterizeScene() 
 {
-    if (!sglIsValidOperation()) {
-        setErrCode(SGL_INVALID_OPERATION);
-        return;
-    }
+  auto context = _contextManager->currentContext;
+  if (!sglIsValidOperation() || context->sceneOpened) {
+    setErrCode(SGL_INVALID_OPERATION);
+    return;
+  }
 }
 
 void sglEnvironmentMap(const int width, const int height, float *texels) 

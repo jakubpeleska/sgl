@@ -2,7 +2,6 @@
 
 #include <stack>
 #include <vector>
-#include <list>
 #include "sgl.h"
 #include "utils.h"
 #include "ScenePrimitive.h"
@@ -27,7 +26,7 @@ public:
   bool depthEnabled;
   sglEElementType drawingMode;
   sglEAreaMode areaMode;
-  std::vector<Vertex> VAO;
+  std::vector<vec4> VAO;
 
   // Transformation properties
   sglEMatrixMode matrixMode;
@@ -43,7 +42,7 @@ public:
   // Scene variables // prototype
   std::vector<ScenePrimitive*> scenePrimitives;
   std::vector<Light> lights;
-  std::list<Material> materials;
+  std::vector<Material> materials;
   bool sceneOpened;
   Material* currentMaterial;
   /* 
@@ -59,7 +58,7 @@ public:
   Context(int id, int width, int height);
 
   void draw();
-  void transformVertex(Vertex* v);
+  void transformVertex(vec4* v);
 
   /// <summary>
   /// Draws a circle relative to a center in the distance equal to the radius.
@@ -132,7 +131,7 @@ private:
   /// Draws a points loop according to the points stored in VAO
   /// </summary>
   void _drawPoints();
-  void _drawCenter(Vertex& center);
+  void _drawCenter(vec4& center);
   /// <summary>
   /// Draws lines according to the points stored in VAO
   /// </summary>
@@ -149,10 +148,10 @@ private:
   void _drawLineLoop();
   void _drawPolygon();
   void _drawTriangles();
-  void _drawCircleBorder(Vertex& center, int radius);
-  void _drawArcBorder(Vertex& center, float radius, float from, float to);
-  void _drawArcFill(Vertex& center, float radius, float from, float to);
-  void _fillArea(std::vector<Vertex>& points);
+  void _drawCircleBorder(vec4& center, int radius);
+  void _drawArcBorder(vec4& center, float radius, float from, float to);
+  void _drawArcFill(vec4& center, float radius, float from, float to);
+  void _fillArea(std::vector<vec4>& points);
 
   /// <summary>
   /// Computes and transforms eight points that are symmetrically spead in four quadrants from the center
@@ -161,18 +160,18 @@ private:
   /// <param name="y">Y coordinate of a vertex relative to a center</param>
   /// <param name="cx">X coordinate of a center</param>
   /// <param name="cy">Y coordinate of a center</param>
-  void _draw8Points(int x, int y, Vertex& center);
+  void _draw8Points(int x, int y, vec4& center);
 
   /// <summary>
   /// Divides all coordinates by the fourth coordinate.
   /// </summary>
   /// <param name="v">Vertex to be transformed from homogeneous coordinates</param>
-  void fromHomogeneous(Vertex *v);
+  void fromHomogeneous(vec4 *v);
 
   /// <summary>
   /// Sets the loength of a vector/vertex to 1.
   /// </summary>
   /// <param name="v">Vertex to be normalized</param>
-  void normalize(Vertex &v);
+  void normalize(vec4 &v);
 
 };

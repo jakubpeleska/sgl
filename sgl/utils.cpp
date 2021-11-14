@@ -99,8 +99,8 @@ void matrixMult(float *target, const float *C, const float *M) {
   }
 }
 
-void multVertex(const float *mat, Vertex& v) {
-  Vertex tmp = {mat[0] * v.x + mat[4] * v.y + mat[8] * v.z + mat[12] * v.w,
+void multVertex(const float *mat, vec4& v) {
+  vec4 tmp = {mat[0] * v.x + mat[4] * v.y + mat[8] * v.z + mat[12] * v.w,
                 mat[1] * v.x + mat[5] * v.y + mat[9] * v.z + mat[13] * v.w,
                 mat[2] * v.x + mat[6] * v.y + mat[10] * v.z + mat[14] * v.w,
                 mat[3] * v.x + mat[7] * v.y + mat[11] * v.z + mat[15] * v.w};
@@ -110,13 +110,13 @@ void multVertex(const float *mat, Vertex& v) {
   v.w = tmp.w;
 }
 
-void matrixTranslate(float *target, Vertex& t) {
+void matrixTranslate(float *target, vec4& t) {
     target[12] += target[0] * t.x + target[4] * t.y + target[8] * t.z;
     target[13] += target[1] * t.x + target[5] * t.y + target[9] * t.z;
     target[14] += target[2] * t.x + target[6] * t.y + target[10] * t.z;
 }
 
-void matrixScale(float *target, Vertex* s) {
+void matrixScale(float *target, vec4* s) {
 
   for (int i = 0; i < 3; i += 1) {
     target[i] *= s->x;
@@ -127,7 +127,7 @@ void matrixScale(float *target, Vertex* s) {
 
 void matrixRotate(float *target, float angle, float cx, float cy) {}
 
-float dot(const Vertex& v1, const Vertex& v2) 
+float dot(const vec4& v1, const vec4& v2) 
 {
     return (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z) / (sqrt(v1.x * v1.x + v1.y * v1.y + v1.z * v1.z) * sqrt(v2.x * v2.x + v2.y * v2.y + v2.z * v2.z));
 }
@@ -137,7 +137,12 @@ float dot(const vec3& v1, const vec3& v2)
     return (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z) / (sqrt(v1.x * v1.x + v1.y * v1.y + v1.z * v1.z) * sqrt(v2.x * v2.x + v2.y * v2.y + v2.z * v2.z));
 }
 
-void reflectedDirection(const Vertex& normal, const Vertex& in, Vertex& out)
+vec3 cross(const vec3& v1, const vec3& v2)
+{
+  return { v1.y * v2.z - v1.z * v2.y, -(v1.x * v2.z - v1.z * v2.x), v1.x * v2.y - v1.y * v2.x };
+}
+
+void reflectedDirection(const vec4& normal, const vec4& in, vec4& out)
 {
     float scalar = 2 * dot(in, normal);
     out.x = in.x - scalar * normal.x;
@@ -145,7 +150,7 @@ void reflectedDirection(const Vertex& normal, const Vertex& in, Vertex& out)
     out.z = in.z - scalar * normal.z;
 }
 
-void refractedDirection(const Vertex& normal, const Vertex& in, Vertex& out, float ior)
+void refractedDirection(const vec4& normal, const vec4& in, vec4& out, float ior)
 {
     float cosTheta = dot(normal, in);
     float scalar = sqrt(1 - ior * ior * (1 - cosTheta * cosTheta)) + ior * cosTheta;
@@ -171,8 +176,7 @@ float transmissivity(float cosTheta, float ior)
  // source: N.R. in C
  // if matrix is regular = computatation successfull = returns 0
  // in case of singular matrix returns 1
-int invert(float* x)
-{
+int inverse(float* x) {
 	int indxc[4], indxr[4], ipiv[4];
 	int i, icol, irow, j, k, l, ll, n;
 	float big, dum, pivinv, temp;
@@ -256,4 +260,9 @@ vec3 vec3::operator +(const vec3& v) const
 vec3 vec3::operator -(const vec3& v) const
 {
     return vec3(x - v.x, y - v.y, z - v.z);
+}
+
+vec3 vec3::operator *(const float s) const
+{
+  return vec3(x * s, y * s, z * s);
 }

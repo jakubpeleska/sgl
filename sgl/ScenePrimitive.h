@@ -23,21 +23,29 @@ struct Ray
 	vec3 direction;
 };
 
-class ScenePrimitive
-{
-	Material* material;
-
-	void virtual collider();
-	virtual bool FindIntersection(const Ray& ray, float& t);
+class ScenePrimitive {
+	public:
+		Material* material;
+		// void virtual collider() = 0;
+		virtual bool FindIntersection(const Ray& ray, float& t) = 0;
 };
 
-class Sphere : ScenePrimitive {
-	float rad;
-	vec3 position;
-	Sphere(float x, float y, float z, float rad, Material* m);
-	bool FindIntersection(const Ray& ray, float& t);
+class Sphere: public ScenePrimitive {
+	public:
+		float rad;
+		vec3 position;
+
+		Sphere(float x, float y, float z, float rad, Material* m);
+
+		bool FindIntersection(const Ray& ray, float& t);
 };
 
-class Triangle : ScenePrimitive {
-	vec3 p1, p2, p3;
+class Triangle: public ScenePrimitive {
+	public:
+		vec3 v0, v1, v2;
+
+		Triangle(vec3 _v0, vec3 _v1, vec3 _v2, Material* m);
+		Triangle(vec4 _v0, vec4 _v1, vec4 _v2, Material* m);
+
+		bool FindIntersection(const Ray& ray, float& t);
 };

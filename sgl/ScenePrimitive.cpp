@@ -1,5 +1,11 @@
 #include "ScenePrimitive.h"
 
+Sphere::Sphere(float x, float y, float z, float rad, Material* m) {
+	this->position = { x, y, z };
+	this->rad = rad;
+	this->material = m;
+}
+
 // source: http://www.devmaster.net/wiki/Ray-sphere_intersection
 bool Sphere::FindIntersection(const Ray& ray, float& t) {
 
@@ -16,4 +22,48 @@ bool Sphere::FindIntersection(const Ray& ray, float& t) {
 		return true;
 	}
 	return false;
+}
+
+Triangle::Triangle(vec3 _v0, vec3 _v1, vec3 _v2, Material* m) {
+  v0 = _v0;
+  v1 = _v1;
+  v2 = _v2;
+  material = m;
+}
+
+Triangle::Triangle(vec4 _v0, vec4 _v1, vec4 _v2, Material* m) {
+  v0 = vec3(_v0);
+  v1 = vec3(_v1);
+  v2 = vec3(_v2);
+  material = m;
+}
+
+// source: https://en.wikipedia.org/wiki/M%C3%B6ller%E2%80%93Trumbore_intersection_algorithm
+bool Triangle::FindIntersection(const Ray& ray, float& t) {
+  const float EPSILON = 0.0000001;
+  vec3 edge1, edge2, h, s, q;
+  float a, f, u, v;
+  edge1 = v1 - v0;
+  edge2 = v2 - v0;
+  h = cross(ray.direction, edge2);
+  a = dot(edge1, h);
+  if (a > -EPSILON && a < EPSILON)
+    return false;    // This ray is parallel to this triangle.
+  f = 1.0 / a;
+  s = ray.origin - v0;
+  u = f * dot(s, h);
+  if (u < 0.0 || u > 1.0)
+    return false;
+  q = cross(s, edge1);
+  v = f * dot(ray.direction, q);
+  if (v < 0.0 || u + v > 1.0)
+    return false;
+  // At this stage we can compute t to find out where the intersection point is on the line.
+  t = f * dot(edge2, q);
+  if (t > EPSILON) // ray intersection
+  {
+    return true;
+  }
+  else // This means that there is a line intersection but not a ray intersection.
+    return false;
 }
