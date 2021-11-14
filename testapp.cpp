@@ -1382,7 +1382,7 @@ int main(int argc, char **argv)
   cout << "test 3a..." << flush;
 
   /// read in the NFF file
-  const char *sceneFile = "sphere.nff";
+  const char *sceneFile = "../sphere.nff";
   sglSetContext(_contexts[1]);
   double time = RayTraceScene(sceneFile);
   totalTime += time;
@@ -1398,7 +1398,7 @@ int main(int argc, char **argv)
   cout << "test 3b..." << flush;
 
   /// read in the NFF file
-  const char *sceneFile = "cornell.nff";
+  const char *sceneFile = "../cornell.nff";
   sglSetContext(_contexts[2]);
   double time = RayTraceScene(sceneFile);
   totalTime += time;
@@ -1414,7 +1414,7 @@ int main(int argc, char **argv)
   cout << "test 3c..." << flush;
 
   /// read in the NFF file
-  const char *sceneFile = "floor_sph.nff";
+  const char *sceneFile = "../floor_sph.nff";
   sglSetContext(_contexts[3]);
   double time = RayTraceScene(sceneFile);
   totalTime += time;
