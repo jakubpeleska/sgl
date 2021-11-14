@@ -266,3 +266,18 @@ vec3 vec3::operator *(const float s) const
 {
   return vec3(x * s, y * s, z * s);
 }
+
+vec2 vec2::operator +(const vec2& v) const
+{
+    return vec2(x + v.x, y + v.y);
+}
+
+vec2 vec2::operator -(const vec2& v) const
+{
+    return vec2(x - v.x, y - v.y);
+}
+
+vec2 vec2::operator *(const float s) const
+{
+    return vec2(x * s, y * s);
+}

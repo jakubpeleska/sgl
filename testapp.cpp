@@ -1018,9 +1018,9 @@ float RayTraceScene(const char *scenename)
   );
 
   // compute a ray traced image and store it in the color buffer
-  sglRayTraceScene();
+  //sglRayTraceScene();
   colorbuffer = (float*)sglGetColorBufferPointer();
-  //sglRasterizeScene();
+  sglRasterizeScene();
   return timer.UserTime();
 }
 

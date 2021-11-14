@@ -421,9 +421,6 @@ void sglFrustum(float left, float right, float bottom, float top, float near,
       matrix[12] = matrix[13] = matrix[15] = 0;
 
   sglMultMatrix(matrix);
-  _contextManager->currentContext->z_dTest_add = (near + far) / (far - near);
-  _contextManager->currentContext->z_dTest_mul = 2 * far * near / (far - near);
-
 }
 
 void sglViewport(int x, int y, int width, int height) {
@@ -557,7 +554,7 @@ void sglPointLight(const float x, const float y, const float z, const float r,
 void sglRayTraceScene() 
 {
   auto context = _contextManager->currentContext;
-  if (!sglIsValidOperation() || context->sceneOpened) {
+  if (!sglIsValidOperation() || !context->sceneOpened) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
@@ -567,10 +564,11 @@ void sglRayTraceScene()
 void sglRasterizeScene() 
 {
   auto context = _contextManager->currentContext;
-  if (!sglIsValidOperation() || context->sceneOpened) {
+  if (!sglIsValidOperation()) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
+  context->rasterize();
 }
 
 void sglEnvironmentMap(const int width, const int height, float *texels) 

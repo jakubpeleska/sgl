@@ -8,6 +8,9 @@
 #include <cstring>
 #include <set>
 #include <limits>
+#include <typeinfo>
+#include <iostream>
+#include <string>
 
 #include "Context.h"
 
@@ -602,4 +605,35 @@ void Context::rayTrace()
     }
   }
     // pro prusecik spocitat barvu, zmena pomoci svetel
+}
+
+
+void Context::rasterize()
+{
+    //colorBuffer = new float[(int)(3 * width * height)];
+    for (auto primitive : scenePrimitives) {
+        std::string className = typeid(*primitive).name();
+        if (className == "class Sphere") {
+            Sphere* t = dynamic_cast<Sphere*>(primitive);
+        }
+        else if (className == "class Triangle") {
+            Triangle* t = dynamic_cast<Triangle*>(primitive);
+            std::vector<vec4> vec;
+            vec4 v = { t->v0.x, t->v0.y, t->v0.z, 1 };
+            transformVertex(&v);
+            vec.push_back(v);
+            v = { t->v1.x, t->v1.y, t->v1.z, 1 };
+            transformVertex(&v);
+            vec.push_back(v);
+            v = { t->v2.x, t->v2.y, t->v2.z, 1 };
+            transformVertex(&v);
+            vec.push_back(v);
+            
+            _fillArea(vec);
+        }
+        else {
+            std::cerr << "RASTERIZATION ERROR: Type \"" << className << "\" not allowed!" << std::endl;
+            return;
+        }
+    }
 }

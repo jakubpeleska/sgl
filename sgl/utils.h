@@ -30,6 +30,18 @@ struct vec3 {
     vec3 operator *(const float s) const;
 };
 
+struct vec2 {
+    float x, y;
+    vec2() : x(0.0), y(0.0) {}
+    vec2(float x, float y) : x(x), y(y) {}
+    vec2(const vec2& v) : x(v.x), y(v.y) {}
+    vec2(const vec3& v) : x(v.x), y(v.y) {}
+    vec2(const vec4& v) : x(v.x), y(v.y) {}
+    vec2 operator +(const vec2& v) const;
+    vec2 operator -(const vec2& v) const;
+    vec2 operator *(const float s) const;
+};
+
 struct Viewport {
   int x, y, widthHalf, heightHalf;
 };
