@@ -607,6 +607,54 @@ void Context::rayTrace()
     // pro prusecik spocitat barvu, zmena pomoci svetel
 }
 
+void Context::computeSurfaceColor(Material& mat, Light& l, vec3& pos, vec3& normal)
+{
+    std::string className = typeid(l).name();
+    if (className == "class PointLight") {
+        PointLight pl = *dynamic_cast<PointLight*>(&l);
+        
+        return;
+    }
+    if (className == "class DirectionalLight") {
+        std::cout << "directional light" << std::endl; // not now
+        return;
+    }
+    if (className == "class SpotLight") {
+        std::cout << "spot light" << std::endl; // not now
+        return;
+    }
+    std::cerr << "ERROR: Wrong Light type! " << className << " obtained." << std::endl;
+}
+
+void Context::drawSphere(Sphere* s) {
+    updateTransformMatrix(true);
+
+    vec4 center ={ s->position.x, s->position.y, s->position.z, 1 };
+    transformVertex(&center);
+
+    s->rad *=
+        (float)sqrt((double)_fullTransformMatrix[0] * (double)_fullTransformMatrix[5] -
+            (double)_fullTransformMatrix[1] * (double)_fullTransformMatrix[4]);
+    Color orig = drawColor;
+    int r = s->rad, r_2 = r * r;
+    int z = 0;
+    for (int y = -r; y < r; y++)
+        for (int x = -r; x < r; x++) {
+            float x_2 = x * x;
+            float y_2 = y * y;
+            if (x_2 + y_2 < r_2) {
+                float z = sqrt(r_2 - x_2 - y_2);
+                vec3 normal = (vec3)center - vec3(x, y, z);
+                vec3 surfPoint(center.x + x, center.y + y, center.z + z);
+                for (Light l : lights) {
+
+                }
+
+                _drawPoint(center.x + x, center.y + y, center.z + z);
+            }
+        }
+    drawColor = orig;
+}
 
 void Context::rasterize()
 {
@@ -615,6 +663,7 @@ void Context::rasterize()
         std::string className = typeid(*primitive).name();
         if (className == "class Sphere") {
             Sphere* t = dynamic_cast<Sphere*>(primitive);
+
         }
         else if (className == "class Triangle") {
             Triangle* t = dynamic_cast<Triangle*>(primitive);

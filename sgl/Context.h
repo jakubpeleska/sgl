@@ -173,4 +173,7 @@ private:
   /// <param name="v">Vertex to be normalized</param>
   void normalize(vec4 &v);
 
+  void drawSphere(Sphere* s);
+
+  void computeSurfaceColor(Material& mat, Light& l, vec3& pos, vec3& normal)
 };

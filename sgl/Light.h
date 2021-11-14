@@ -11,6 +11,7 @@ public:
 		this->b = b;
 		this->g = g;
 	}
+	virtual float getIntensity() = 0;
 };
 
 class PointLight : public Light
@@ -24,6 +25,9 @@ public:
 		this->y = y;
 		this->z = z;
 	}
+
+	
+	float getIntensity() override { return 0; }
 };
 
 class DirectionalLight : public Light
