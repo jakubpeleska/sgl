@@ -29,7 +29,7 @@ bool Sphere::FindIntersection(const Ray& ray, float& t) {
     if (t < 0.0f)
       t = -b + sqrtf(d);
 
-    return true;
+    return t > 0.0f;
   }
   return false;
 }
@@ -42,8 +42,6 @@ vec3 Sphere::GetNormal(vec3 &p)
 void Sphere::Transform(float* mat)
 {
   multVertex(mat, position);
-  printf("Sphere transform\n");
-  printVec3(position);
 }
 
 Triangle::Triangle(vec3 _v0, vec3 _v1, vec3 _v2, Material* m) {
@@ -60,68 +58,42 @@ Triangle::Triangle(vec4 _v0, vec4 _v1, vec4 _v2, Material* m) {
   v1 = vec3(_v1);
   v2 = vec3(_v2);
   vec3 e1 = v1 - v0, e2 = v2 - v0;
-  _normal = cross(e1, e2);
+  _normal = normalize(cross(e1, e2));
   material = m;
 }
 
 bool Triangle::FindIntersection(const Ray& ray, float& t) {
-  vec3 e1, e2, pvec, qvec, tvec;
+  vec3 e1, e2, p, q, r;
 
   e1 = v1 - v0;
   e2 = v2 - v0;
-  pvec = cross(ray.direction, e2);
+  p = cross(ray.direction, e2);
 
-  float det = dot(pvec, e1);
+  float det = dot(p, e1);
 
-  if (det != 0)
+  if (det > 0)
   {
     float invDet = 1.0f / det;
-    tvec = ray.origin - v0;
+    r = ray.origin - v0;
 
-    float u = invDet * dot(tvec, pvec);
+    float u = invDet * dot(r, p);
     if (u < 0.0f || u > 1.0f)
     {
       return false;
     }
-    qvec = cross(tvec, e1);
+    q = cross(r, e1);
 
-    float v = invDet * dot(qvec, ray.direction);
+    float v = invDet * dot(q, ray.direction);
     if (v < 0.0f || u + v > 1.0f)
     {
       return false;
     }
-    t = invDet * dot(e2,qvec);
-    return true;
+    t = invDet * dot(e2,q);
+    return t > 0.0;
   }
   else
     return false;
 }
-
-//bool Triangle::FindIntersection(const Ray& ray, float& t) {
-//  vec3 e1 = v1 - v0;
-//  vec3 e2 = v2 - v0;
-//  vec3 s1 = cross(ray.direction, e2);
-//  float divisor = dot(s1, e1);
-//  if (divisor == 0.)
-//    return false;
-//  float invDivisor = 1.f / divisor;
-//  // Compute first barycentric coordinate
-//  vec3 d = ray.origin - v0;
-//  float b1 = dot(d, s1) * invDivisor;
-//  if (b1 < 0. || b1 > 1.)
-//    return false;
-//  // Compute second barycentric coordinate
-//  vec3 s2 = cross(d, e1);
-//  float b2 = dot(ray.direction, s2) * invDivisor;
-//  if (b2 < 0. || b1 + b2 > 1.)
-//    return false;
-//  // Compute _t_ to intersection point
-//  t = dot(e2, s2) * invDivisor;
-//
-//  if (t <= 0)
-//    return false;
-//  return true;
-//}
 
 vec3 Triangle::GetNormal(vec3 &p)
 {
@@ -133,6 +105,4 @@ void Triangle::Transform(float* mat)
   multVertex(mat, v0);
   multVertex(mat, v1);
   multVertex(mat, v2);
-  printf("Tria transform\n");
-  printVec3(v0);
 }

@@ -10,6 +10,8 @@ public:
 		color = vec3(r, g, b);
 	}
 	virtual float getIntensity() = 0;
+
+	virtual ~Light() {};
 };
 
 class PointLight : public Light
@@ -24,15 +26,17 @@ public:
 	float getIntensity() override {
 		return 1;
 	}
+
+	virtual ~PointLight() {};
 };
 
-class DirectionalLight : public Light
-{
-
-};
-
-class SpotLight : public Light
-{
-
-};
+//class DirectionalLight : public Light
+//{
+//
+//};
+//
+//class SpotLight : public Light
+//{
+//
+//};
 

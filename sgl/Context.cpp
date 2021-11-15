@@ -23,7 +23,7 @@ Context::Context(int id, int width, int height) {
   matrixMode = SGL_MODELVIEW;
   isDrawing = false;
   pointSize = 1;
-    _viewport = { 0, 0, width / 2, height / 2 };
+  _viewport = { 0, 0, width / 2, height / 2 };
   _transStacks[SGL_MODELVIEW].push(new float[16]);
   _transStacks[SGL_PROJECTION].push(new float[16]);
   currentMatrix = _transStacks[matrixMode].top();
@@ -34,7 +34,7 @@ Context::Context(int id, int width, int height) {
   drawColor = { 0,0,0 };
   drawingMode = SGL_POINTS;
   areaMode = SGL_FILL;
-    depthEnabled = true;
+  depthEnabled = true;
 }
 
 void Context::draw() {
@@ -181,27 +181,29 @@ void Context::clearScene()
   for (auto prim : scenePrimitives)
     delete(prim);
   scenePrimitives.clear();
+  for (auto mat : materials)
+    delete(mat);
+  materials.clear();
+  for (auto l : lights)
+    delete(l);
   lights.clear();
 }
 
 void Context::rayTrace()
 {
-  float invCamera[16], invProj[16], invViewport[16];
+  float invCamera[16], invVPW[16];
   updateTransformMatrix(true);
+  memcpy(invVPW, _fullTransformMatrix, sizeof(float) * 16);
   memcpy(invCamera, _transStacks[SGL_MODELVIEW].top(), sizeof(float) * 16);
-  memcpy(invProj, _transStacks[SGL_PROJECTION].top(), sizeof(float) * 16);
-  memcpy(invViewport, _viewportMatrix, sizeof(float) * 16);
-  if (!inverse(invViewport) && !inverse(invProj) && !inverse(invCamera)) {
+  if (!inverse(invCamera) && !inverse(invVPW)) {
     vec4 camPos = vec4(0,0,0,1);
     multVertex(invCamera, camPos);
     for (int y = 0; y < height; y++) {
       for (int x = 0; x < width; x++) {
         vec4 point = vec4((float)x, (float)y, -1, 1);
-        multVertex(invViewport, point);
-        multVertex(invProj, point);
+        multVertex(invVPW, point);
         point = point / point.w;
-        multVertex(invCamera, point);
-        Ray r = { camPos, normalize(point - camPos) };
+        Ray r = { camPos, normalize(camPos - point) };
         float tMin = FLT_MAX, t;
         ScenePrimitive* p = nullptr;
         for (auto prim : scenePrimitives) {
@@ -214,7 +216,7 @@ void Context::rayTrace()
         }
         if (p != nullptr) {
           vec3 intersection = r.origin + r.direction * tMin;
-          vec3 n = normalize(p->GetNormal(intersection));
+          vec3 n = p->GetNormal(intersection);
           vec3 color = vec3();
           vec3 cam = vec3(camPos);
           for (Light* light : lights) {
@@ -255,6 +257,7 @@ Context::~Context(void) {
     delete[] _transStacks[SGL_PROJECTION].top();
     _transStacks[SGL_PROJECTION].pop();
   }
+  clearScene();
 }
 
 void Context::_transformVAO() {
@@ -411,7 +414,6 @@ vec3 Context::_pointLight(PointLight& l, Material& m, vec3& point, vec3& norm, v
   vec3 V = normalize(cam - point);
   float cosAlpha = std::max((float)0, dot(norm, L));
   float cosBeta = std::max((float)0, dot(R, V));
-  float d = distance(l.position, point);
   
   vec3 diffuse = m.diffuse * (l.color * cosAlpha);
   vec3 specular = m.specular * (l.color * pow(cosBeta, m.shininess));
