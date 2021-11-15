@@ -10,6 +10,7 @@
 #include <limits>
 
 #include "Context.h"
+#include "Light.h"
 
 Context::Context(int id, int width, int height) {
   this->id = id;
@@ -17,7 +18,7 @@ Context::Context(int id, int width, int height) {
   this->height = height;
   _bufferSize = width * height;
   colorBuffer = new float[(int)(3 * width * height)];
-    clearColor = { 0, 0, 0, 1 };
+  clearColor = { 0, 0, 0 };
   depthBuffer = new float[(int)(width * height)];
   matrixMode = SGL_MODELVIEW;
   isDrawing = false;
@@ -175,6 +176,57 @@ void Context::setViewportTransform(int x, int y, int width, int height) {
         _viewportMatrix[14] = 0;
 }
 
+void Context::clearScene()
+{
+  for (auto prim : scenePrimitives)
+    delete(prim);
+  scenePrimitives.clear();
+  lights.clear();
+}
+
+void Context::rayTrace()
+{
+  float invProj[16];
+  matrixMult(invProj, _transStacks[1].top(), _viewportMatrix);
+  if (!inverse(invProj)) {
+    vec4 camPos = vec4();
+    multVertex(_transStacks[0].top(), camPos);
+    for (int y = 0; y < height; y++) {
+      for (int x = 0; x < width; x++) {
+        vec4 dir = vec4((float)x, (float)y, 1, 1);
+        multVertex(invProj, dir);
+        dir = normalize(dir / dir.w);
+        Ray r = { vec3(camPos), vec3(dir) - vec3(camPos) };
+        float tMin = FLT_MAX, t;
+        ScenePrimitive* p = nullptr;
+        for (auto prim : scenePrimitives) {
+          t = FLT_MAX;
+          bool isHit = prim->FindIntersection(r, t);
+          if (isHit && t < tMin) {
+            tMin = t;
+            p = prim;
+          }
+        }
+        if (p != nullptr) {
+          vec3 intersection = r.origin + r.direction * tMin;
+          vec3 n = normalize(p->GetNormal(intersection));
+          vec3 color = vec3();
+          vec3 cam = vec3(camPos);
+          for (auto light : lights) {
+            if (static_cast<PointLight*>(light) != nullptr) {
+              color = color + _pointLight(*static_cast<PointLight*>(light), *p->material, intersection, n, cam);
+            }
+          }
+          unsigned index = (y * width + x) * 3;
+          colorBuffer[index] = color.x;
+          colorBuffer[index + 1] = color.y;
+          colorBuffer[index + 2] = color.z;
+        }
+      }
+    }
+  }
+}
+
 Context::~Context(void) {
   delete[] colorBuffer;
   colorBuffer = nullptr;
@@ -206,9 +258,10 @@ void Context::_drawPoint(int x, int y, float z) {
     if (x < 0 || y < 0 || y >= height || x >= width) return;
     const int index = width * y + x;
     if (depthEnabled) {
-        if (depthBuffer[index] > z)
-            return;
-        depthBuffer[index] = z;
+      z = 1 / z;
+      if (depthBuffer[index] < z)
+          return;
+      depthBuffer[index] = z;
     }
     memcpy(colorBuffer + (index * 3), &drawColor, 12);
 }
@@ -340,6 +393,26 @@ void Context::_draw8Points(int x, int y, vec4& center)
     _drawPoint(center.x - y, center.y + x, center.z);
     _drawPoint(center.x + y, center.y - x, center.z);
     _drawPoint(center.x - y, center.y - x, center.z);
+}
+
+vec3 Context::_pointLight(PointLight& l, Material& m, vec3& point, vec3& norm, vec3& cam)
+{
+  vec3 ret = vec3();
+
+  vec3 L = normalize(l.position - point);
+  vec3 R = reflect(vec3()-L, norm);
+  vec3 V = normalize(cam - point);
+  float cosAlpha = std::max((float)0, dot(norm, L));
+  float cosBeta = std::max((float)0, dot(R, V));
+  float d = distance(l.position, point);
+  float aFactor = 1.0 / (1.4 + 0.1 * d + 0.1 * d * d);
+  
+  ret = ret + m.color * l.color * 0.2;
+  ret = ret + m.diffuse * (l.color * cosAlpha);
+  ret = ret + m.specular * (l.color * pow(cosBeta, m.shininess));
+  //ret = ret * aFactor;
+  
+  return ret;
 }
 
 void Context::_drawTriangles() {
@@ -548,58 +621,4 @@ void Context::_fillArea(std::vector<vec4>& points) {
     }
     else lineSort(&head, currentSize);
   }
-}
-
-
-void Context::normalize(vec4 &v) {
-  float size = sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-  if (size == 1.0)
-    return;
-  v.x /= size;
-  v.y /= size;
-  v.z /= size;
-}
-
-void Context::fromHomogeneous(vec4 *v) {
-  if (v->w == 0 || v->w == 1)
-    return;
-  v->x /= v->w;
-  v->y /= v->w;
-  v->z /= v->w;
-  v->w = 1;
-}
-
-void Context::clearScene() 
-{
-    for (auto prim : scenePrimitives)
-        delete(prim);
-    scenePrimitives.clear();
-    lights.clear();
-}
-
-void Context::rayTrace()
-{
-  float inv[16];
-  matrixMult(inv, _transStacks[0].top(), _viewportMatrix);
-  if (!inverse(inv)) {
-    for (int y = 0; y < height; y++) {
-      for (int x = 0; x < width; x++) {
-        vec4 dir = { x, y, 0, 1 };
-        multVertex(inv, dir);
-        normalize(dir); // tohle mozna neni treba
-        Ray r = { vec3(), vec3(dir) };
-        float tMin = FLT_MAX, t;
-        for (auto prim : scenePrimitives) {
-          t = FLT_MAX;
-          if (prim->FindIntersection(r, t) && t < tMin) {
-            tMin = t;
-          }
-        }
-        if (tMin != FLT_MAX) {
-          vec3 intersection = r.origin + r.direction * tMin;
-        }
-      }
-    }
-  }
-    // pro prusecik spocitat barvu, zmena pomoci svetel
 }

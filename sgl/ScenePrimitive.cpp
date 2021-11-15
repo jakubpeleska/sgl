@@ -1,4 +1,15 @@
 #include "ScenePrimitive.h"
+#include <stdio.h>
+
+Material::Material(vec3 _color, float _kd, float _ks, float _shine, float _T, float _ior)
+{
+  color = _color;
+  diffuse = vec3(_color.x * _kd, _color.y * _kd, _color.z * _kd);
+  specular = vec3(_ks, _ks, _ks);
+  shininess = _shine;
+  tr = _T;
+  ior = _ior;
+}
 
 Sphere::Sphere(float x, float y, float z, float rad, Material* m) {
 	this->position = { x, y, z };
@@ -9,25 +20,31 @@ Sphere::Sphere(float x, float y, float z, float rad, Material* m) {
 // source: http://www.devmaster.net/wiki/Ray-sphere_intersection
 bool Sphere::FindIntersection(const Ray& ray, float& t) {
 
-	const vec3 dst = ray.origin - position;
-	const float b = dot(dst, ray.direction);
-	const float c = dot(dst, dst) - rad * rad;
-	const float d = b * b - c;
+  const vec3 dst = ray.origin - position;
+  const float b = dot(dst, ray.direction);
+  const float c = dot(dst, dst) - rad * rad;
+  const float d = b * b - c;
 
-	if (d > 0) {
-		t = -b - sqrtf(d);
-		if (t < 0.0f)
-			t = -b + sqrtf(d);
+  if (d > 0) {
+    t = -b - sqrtf(d);
+    if (t < 0.0f)
+      t = -b + sqrtf(d);
 
-		return true;
-	}
-	return false;
+    return true;
+  }
+  return false;
+}
+
+vec3 Sphere::GetNormal(vec3 &p)
+{
+  return p - position;
 }
 
 Triangle::Triangle(vec3 _v0, vec3 _v1, vec3 _v2, Material* m) {
   v0 = _v0;
   v1 = _v1;
   v2 = _v2;
+  _normal = cross(v1 - v0, v2 - v0);
   material = m;
 }
 
@@ -35,6 +52,7 @@ Triangle::Triangle(vec4 _v0, vec4 _v1, vec4 _v2, Material* m) {
   v0 = vec3(_v0);
   v1 = vec3(_v1);
   v2 = vec3(_v2);
+  _normal = cross(v1 - v0, v2 - v0);
   material = m;
 }
 
@@ -66,4 +84,9 @@ bool Triangle::FindIntersection(const Ray& ray, float& t) {
   }
   else // This means that there is a line intersection but not a ray intersection.
     return false;
+}
+
+vec3 Triangle::GetNormal(vec3 &p)
+{
+  return _normal;
 }

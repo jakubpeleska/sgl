@@ -41,7 +41,7 @@ public:
 
   // Scene variables // prototype
   std::vector<ScenePrimitive*> scenePrimitives;
-  std::vector<Light> lights;
+  std::vector<Light*> lights;
   std::vector<Material> materials;
   bool sceneOpened;
   Material* currentMaterial;
@@ -121,10 +121,6 @@ private:
   /// <summary>
   /// Draws a line according to two vertices
   /// </summary>
-  /// <param name="x0">X coordinate of the first vertex</param>
-  /// <param name="y0">Y coordinate of the first vertex</param>
-  /// <param name="x1">X coordinate of the second vertex</param>
-  /// <param name="y1">Y coordinate of the second vertex</param>
   void _drawLine(int x0, int y0, float z0, int x1, int y1, float z1);
 
   /// <summary>
@@ -156,22 +152,11 @@ private:
   /// <summary>
   /// Computes and transforms eight points that are symmetrically spead in four quadrants from the center
   /// </summary>
-  /// <param name="x">X coordinate of a vertex relative to a center</param>
-  /// <param name="y">Y coordinate of a vertex relative to a center</param>
-  /// <param name="cx">X coordinate of a center</param>
-  /// <param name="cy">Y coordinate of a center</param>
   void _draw8Points(int x, int y, vec4& center);
 
-  /// <summary>
-  /// Divides all coordinates by the fourth coordinate.
-  /// </summary>
-  /// <param name="v">Vertex to be transformed from homogeneous coordinates</param>
-  void fromHomogeneous(vec4 *v);
 
   /// <summary>
-  /// Sets the loength of a vector/vertex to 1.
+  /// Calculate color from point light.
   /// </summary>
-  /// <param name="v">Vertex to be normalized</param>
-  void normalize(vec4 &v);
-
+  vec3 _pointLight(PointLight &l, Material &m, vec3 &pos, vec3 &norm, vec3& cam);
 };

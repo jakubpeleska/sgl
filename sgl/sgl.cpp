@@ -130,7 +130,7 @@ void sglClearColor(float r, float g, float b, float alpha) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
-  _contextManager->currentContext->clearColor = {r, g, b, 1};
+  _contextManager->currentContext->clearColor = {r, g, b };
 }
 
 void sglClear(unsigned what) {
@@ -151,7 +151,7 @@ void sglClear(unsigned what) {
     }
   }
   if (what & SGL_DEPTH_BUFFER_BIT) {
-    std::fill(c->depthBuffer, c->depthBuffer + (size - 1), -FLT_MAX);
+    std::fill(c->depthBuffer, c->depthBuffer + (size - 1), 1);
   }
 }
 
@@ -448,7 +448,7 @@ void sglColor3f(float r, float g, float b) {
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
-  _contextManager->currentContext->drawColor = {r, g, b, 1};
+  _contextManager->currentContext->drawColor = {r, g, b };
 }
 
 void sglAreaMode(sglEAreaMode mode) {
@@ -539,7 +539,7 @@ void sglMaterial(const float r, const float g, const float b, const float kd,
         setErrCode(SGL_INVALID_OPERATION);
         return;
     }
-    _contextManager->currentContext->materials.push_back(Material{ vec3(r, g, b), kd, ks, shine, T, ior });
+    _contextManager->currentContext->materials.push_back(Material(vec3(r, g, b), kd, ks, shine, T, ior));
     _contextManager->currentContext->currentMaterial = &_contextManager->currentContext->materials.back();
 }
 
@@ -551,7 +551,7 @@ void sglPointLight(const float x, const float y, const float z, const float r,
     setErrCode(SGL_INVALID_OPERATION);
     return;
   }
-  _contextManager->currentContext->lights.push_back(PointLight(x, y, z, r, g, b));
+  _contextManager->currentContext->lights.push_back(new PointLight(x, y, z, r, g, b));
 }
 
 void sglRayTraceScene() 

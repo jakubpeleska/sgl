@@ -4,25 +4,21 @@
 class Light
 {
 public:
-	float r, g, b;
+	vec3 color;
 	Light(float r, float g, float b)
 	{
-		this->r = r;
-		this->b = b;
-		this->g = g;
+		color = vec3(r, g, b);
 	}
 };
 
 class PointLight : public Light
 {
 public:
-	float x, y, z;
+	vec3 position;
 
 	PointLight(float x, float y, float z, float r, float g, float b) : Light(r, g, b)
 	{
-		this->x = x;
-		this->y = y;
-		this->z = z;
+		position = vec3(x, y, z);
 	}
 };
 

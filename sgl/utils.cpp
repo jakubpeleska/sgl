@@ -142,12 +142,27 @@ vec3 cross(const vec3& v1, const vec3& v2)
   return { v1.y * v2.z - v1.z * v2.y, -(v1.x * v2.z - v1.z * v2.x), v1.x * v2.y - v1.y * v2.x };
 }
 
-void reflectedDirection(const vec4& normal, const vec4& in, vec4& out)
+vec3 reflect(const vec3& normal, const vec3& in)
 {
-    float scalar = 2 * dot(in, normal);
-    out.x = in.x - scalar * normal.x;
-    out.y = in.y - scalar * normal.y;
-    out.z = in.z - scalar * normal.z;
+  float scalar = 2 * dot(in, normal);
+  return vec3(in.x - scalar * normal.x, in.y - scalar * normal.y, in.z - scalar * normal.z);
+}
+
+vec3 reflect(const vec3& normal, const vec3& in, float ior)
+{
+  float cosTheta = dot(normal, in);
+  float scalar = sqrt(1 - ior * ior * (1 - cosTheta * cosTheta)) + ior * cosTheta;
+  return vec3(ior * in.x - scalar * normal.x, ior * in.y - scalar * normal.y, ior * in.z - scalar * normal.z);
+}
+
+float length(const vec3& v)
+{
+  return std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+
+float distance(const vec3& a, const vec3& b)
+{
+  return std::sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z));
 }
 
 void refractedDirection(const vec4& normal, const vec4& in, vec4& out, float ior)
@@ -252,6 +267,48 @@ int inverse(float* x) {
 	return 0; // matrix is regular .. inversion has been succesfull
 }
 
+void fromHomogeneous(vec4* v) {
+  if (v->w == 0 || v->w == 1)
+    return;
+  v->x /= v->w;
+  v->y /= v->w;
+  v->z /= v->w;
+  v->w = 1;
+}
+
+void normalize(vec4& v) {
+  float size = sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+  if (size == 1.0 || size == 0.0)
+    return;
+  v.x /= size;
+  v.y /= size;
+  v.z /= size;
+}
+
+void normalize(vec3& v) {
+  float size = sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+  if (size == 1.0 || size == 0.0)
+    return;
+  v = v / size;
+}
+
+vec4 normalize(vec4 v) {
+  float size = sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+  if (size == 1.0 || size == 0.0)
+    return v;
+  v.x /= size;
+  v.y /= size;
+  v.z /= size;
+  return v;
+}
+
+vec3 normalize(vec3 v) {
+  float size = sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+  if (size == 1.0 || size == 0.0)
+    return v;
+  return v / size;
+}
+
 vec3 vec3::operator +(const vec3& v) const
 {
     return vec3(x + v.x, y + v.y, z + v.z);
@@ -265,4 +322,42 @@ vec3 vec3::operator -(const vec3& v) const
 vec3 vec3::operator *(const float s) const
 {
   return vec3(x * s, y * s, z * s);
+}
+
+vec3 vec3::operator*(const vec3& v) const
+{
+  return vec3(x * v.x, y * v.y, z * v.z);
+}
+
+vec3 vec3::operator /(const float s) const
+{
+  return vec3(x / s, y / s, z / s);
+}
+
+vec4 vec4::operator+(const vec4& v) const
+{
+  return vec4(x + v.x, y + v.y, z + v.z, w + v.w);
+}
+
+vec4 vec4::operator-(const vec4& v) const
+{
+  return vec4(x - v.x, y - v.y, z - v.z, w - v.w);
+}
+
+vec4 vec4::operator*(const float s) const
+{
+  return vec4(x * s, y * s, z * s, w * s);
+}
+
+vec4 vec4::operator/(const float s) const
+{
+  return vec4(x / s, y / s, z / s, w / s);
+}
+
+//---------------------------------------------------------------------------
+// Debug
+//---------------------------------------------------------------------------
+void printMatrix(float* mat) {
+  for (int i = 0; i < 4; i++)
+    printf("[ %f %f %f %f ]\n", mat[i], mat[4 + i], mat[8 + i], mat[12 + i]);
 }

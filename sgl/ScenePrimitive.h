@@ -4,12 +4,13 @@
 
 struct Material 
 {
-	vec3 rgb;
-	float Kd;
-	float Ks;
+	vec3 color;
+	vec3 diffuse;
+	vec3 specular;
 	float shininess;
 	float tr;
 	float ior;
+	Material(vec3 color, float _kd, float _ks, float _shine, float _T, float _ior);
 };
 
 struct EmissiveMaterial : Material
@@ -28,6 +29,7 @@ class ScenePrimitive {
 		Material* material;
 		// void virtual collider() = 0;
 		virtual bool FindIntersection(const Ray& ray, float& t) = 0;
+		virtual vec3 GetNormal(vec3 &p) = 0;
 };
 
 class Sphere: public ScenePrimitive {
@@ -38,9 +40,12 @@ class Sphere: public ScenePrimitive {
 		Sphere(float x, float y, float z, float rad, Material* m);
 
 		bool FindIntersection(const Ray& ray, float& t);
+		vec3 GetNormal(vec3 &p);
 };
 
 class Triangle: public ScenePrimitive {
+	private:
+		vec3 _normal;
 	public:
 		vec3 v0, v1, v2;
 
@@ -48,4 +53,5 @@ class Triangle: public ScenePrimitive {
 		Triangle(vec4 _v0, vec4 _v1, vec4 _v2, Material* m);
 
 		bool FindIntersection(const Ray& ray, float& t);
+		vec3 GetNormal(vec3 &p);
 };
