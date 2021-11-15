@@ -30,6 +30,7 @@ class ScenePrimitive {
 		// void virtual collider() = 0;
 		virtual bool FindIntersection(const Ray& ray, float& t) = 0;
 		virtual vec3 GetNormal(vec3 &p) = 0;
+		virtual void Transform(float* mat) = 0;
 };
 
 class Sphere: public ScenePrimitive {
@@ -41,6 +42,7 @@ class Sphere: public ScenePrimitive {
 
 		bool FindIntersection(const Ray& ray, float& t);
 		vec3 GetNormal(vec3 &p);
+		void Transform(float* mat);
 };
 
 class Triangle: public ScenePrimitive {
@@ -54,4 +56,5 @@ class Triangle: public ScenePrimitive {
 
 		bool FindIntersection(const Ray& ray, float& t);
 		vec3 GetNormal(vec3 &p);
+		void Transform(float* mat);
 };

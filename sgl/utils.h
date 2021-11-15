@@ -59,6 +59,7 @@ void lineSort(Line** head, int count);
 void loadIdentity(float *target);
 void matrixMult(float *target, const float *A, const float *B);
 void multVertex(const float *mat, vec4& v);
+void multVertex(const float* mat, vec3& _v);
 void matrixTranslate(float *target, vec4& t);
 void matrixScale(float *target, vec4* s);
 void matrixRotate(float *target, float angle, float cx, float cy);

@@ -186,17 +186,27 @@ void Context::clearScene()
 
 void Context::rayTrace()
 {
-  float invProj[16];
-  matrixMult(invProj, _transStacks[1].top(), _viewportMatrix);
-  if (!inverse(invProj)) {
-    vec4 camPos = vec4();
-    multVertex(_transStacks[0].top(), camPos);
+  float invProj[16], invCamera[16], invViewPort[16];
+  updateTransformMatrix(true);
+  memcpy(invCamera, _transStacks[0].top(), sizeof(float) * 16);
+  memcpy(invProj, _transStacks[1].top(), sizeof(float) * 16);
+  memcpy(invViewPort, _viewportMatrix, sizeof(float) * 16);
+  if (!inverse(invProj) && !inverse(invCamera) && !inverse(invViewPort)) {
+    vec4 camPos = vec4(0,0,0,1);
+    multVertex(invCamera, camPos);
+    //printVec4(camPos);
     for (int y = 0; y < height; y++) {
       for (int x = 0; x < width; x++) {
-        vec4 dir = vec4((float)x, (float)y, 1, 1);
-        multVertex(invProj, dir);
-        dir = normalize(dir / dir.w);
-        Ray r = { vec3(camPos), vec3(dir) - vec3(camPos) };
+        vec4 point = vec4((float)x, (float)y, -1, 1);
+        //multVertex(invProj, point);
+        multVertex(invViewPort, point);
+        multVertex(invProj, point);
+        point = point / point.w;
+        multVertex(invCamera, point);
+        
+        Ray r = { camPos, normalize(point - camPos) };
+        //printVec3(r.origin);
+        //printVec3(r.direction);
         float tMin = FLT_MAX, t;
         ScenePrimitive* p = nullptr;
         for (auto prim : scenePrimitives) {
@@ -212,9 +222,9 @@ void Context::rayTrace()
           vec3 n = normalize(p->GetNormal(intersection));
           vec3 color = vec3();
           vec3 cam = vec3(camPos);
-          for (auto light : lights) {
-            if (static_cast<PointLight*>(light) != nullptr) {
-              color = color + _pointLight(*static_cast<PointLight*>(light), *p->material, intersection, n, cam);
+          for (Light* light : lights) {
+            if (dynamic_cast<PointLight*>(light) != nullptr) {
+              color = color + _pointLight(*((PointLight*)light), *p->material, intersection, n, cam);
             }
           }
           unsigned index = (y * width + x) * 3;
@@ -410,7 +420,7 @@ vec3 Context::_pointLight(PointLight& l, Material& m, vec3& point, vec3& norm, v
   ret = ret + m.color * l.color * 0.2;
   ret = ret + m.diffuse * (l.color * cosAlpha);
   ret = ret + m.specular * (l.color * pow(cosBeta, m.shininess));
-  //ret = ret * aFactor;
+  ret = ret * aFactor;
   
   return ret;
 }

@@ -4,7 +4,7 @@
 Material::Material(vec3 _color, float _kd, float _ks, float _shine, float _T, float _ior)
 {
   color = _color;
-  diffuse = vec3(_color.x * _kd, _color.y * _kd, _color.z * _kd);
+  diffuse = _color * _kd;
   specular = vec3(_ks, _ks, _ks);
   shininess = _shine;
   tr = _T;
@@ -38,6 +38,13 @@ bool Sphere::FindIntersection(const Ray& ray, float& t) {
 vec3 Sphere::GetNormal(vec3 &p)
 {
   return p - position;
+}
+
+void Sphere::Transform(float* mat)
+{
+  multVertex(mat, position);
+  printf("Sphere transform\n");
+  printVec3(position);
 }
 
 Triangle::Triangle(vec3 _v0, vec3 _v1, vec3 _v2, Material* m) {
@@ -89,4 +96,13 @@ bool Triangle::FindIntersection(const Ray& ray, float& t) {
 vec3 Triangle::GetNormal(vec3 &p)
 {
   return _normal;
+}
+
+void Triangle::Transform(float* mat)
+{
+  multVertex(mat, v0);
+  multVertex(mat, v1);
+  multVertex(mat, v2);
+  printf("Tria transform\n");
+  printVec3(v0);
 }

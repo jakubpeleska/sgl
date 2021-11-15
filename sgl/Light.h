@@ -9,6 +9,7 @@ public:
 	{
 		color = vec3(r, g, b);
 	}
+	virtual float getIntensity() = 0;
 };
 
 class PointLight : public Light
@@ -19,6 +20,9 @@ public:
 	PointLight(float x, float y, float z, float r, float g, float b) : Light(r, g, b)
 	{
 		position = vec3(x, y, z);
+	}
+	float getIntensity() override {
+		return 1;
 	}
 };
 
