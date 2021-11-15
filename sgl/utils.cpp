@@ -276,20 +276,20 @@ void fromHomogeneous(vec4* v) {
   v->w = 1;
 }
 
-void normalize(vec4& v) {
-  float size = sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+void normalize(vec4* v) {
+  float size = sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
   if (size == 1.0 || size == 0.0)
     return;
-  v.x /= size;
-  v.y /= size;
-  v.z /= size;
+  v->x /= size;
+  v->y /= size;
+  v->z /= size;
 }
 
-void normalize(vec3& v) {
-  float size = sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+void normalize(vec3* v) {
+  float size = sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
   if (size == 1.0 || size == 0.0)
     return;
-  v = v / size;
+  *v = *v / size;
 }
 
 vec4 normalize(vec4 v) {
@@ -360,4 +360,12 @@ vec4 vec4::operator/(const float s) const
 void printMatrix(float* mat) {
   for (int i = 0; i < 4; i++)
     printf("[ %f %f %f %f ]\n", mat[i], mat[4 + i], mat[8 + i], mat[12 + i]);
+}
+
+void printVec4(vec4 v) {
+  printf("[ %f %f %f %f ]\n", v.x, v.y, v.z, v.w);
+}
+
+void printVec3(vec3 v) {
+  printf("[ %f %f %f ]\n", v.x, v.y, v.z);
 }

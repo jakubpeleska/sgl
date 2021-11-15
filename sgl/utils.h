@@ -74,8 +74,8 @@ float reflectivity(float cosTheta, float ior);
 float transmissivity(float cosTheta, float ior);
 int inverse(float* x);
 void fromHomogeneous(vec4* v);
-void normalize(vec4& v);
-void normalize(vec3& v);
+void normalize(vec4* v);
+void normalize(vec3* v);
 vec4 normalize(vec4 v);
 vec3 normalize(vec3 v);
 void adj(float* matrix, float* adjMat);
@@ -85,3 +85,5 @@ float determinant(float* matrix, int deg);
 // Debug
 //---------------------------------------------------------------------------
 void printMatrix(float* mat);
+void printVec4(vec4 v);
+void printVec3(vec3 v);
