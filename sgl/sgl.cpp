@@ -539,8 +539,8 @@ void sglMaterial(const float r, const float g, const float b, const float kd,
         setErrCode(SGL_INVALID_OPERATION);
         return;
     }
-    _contextManager->currentContext->materials.push_back(Material(vec3(r, g, b), kd, ks, shine, T, ior));
-    _contextManager->currentContext->currentMaterial = &_contextManager->currentContext->materials.back();
+    _contextManager->currentContext->materials.push_back(new Material(vec3(r, g, b), kd, ks, shine, T, ior));
+    _contextManager->currentContext->currentMaterial = _contextManager->currentContext->materials.back();
 }
 
 void sglPointLight(const float x, const float y, const float z, const float r,

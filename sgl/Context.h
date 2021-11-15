@@ -42,7 +42,7 @@ public:
   // Scene variables // prototype
   std::vector<ScenePrimitive*> scenePrimitives;
   std::vector<Light*> lights;
-  std::vector<Material> materials;
+  std::vector<Material*> materials;
   bool sceneOpened;
   Material* currentMaterial;
   /* 

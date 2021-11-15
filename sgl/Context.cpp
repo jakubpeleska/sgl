@@ -222,10 +222,14 @@ void Context::rayTrace()
               color = color + _pointLight(*((PointLight*)light), *p->material, intersection, n, cam);
             }
           }
-          unsigned index = (y * width + x) * 3;
-          colorBuffer[index] = color.x;
-          colorBuffer[index + 1] = color.y;
-          colorBuffer[index + 2] = color.z;
+          unsigned index = (y * width + x);
+          unsigned colorIndex = index * 3;
+          colorBuffer[colorIndex] = color.x;
+          colorBuffer[colorIndex + 1] = color.y;
+          colorBuffer[colorIndex + 2] = color.z;
+          if (depthEnabled) {
+            depthBuffer[index] = tMin;
+          }
         }
       }
     }
@@ -409,7 +413,9 @@ vec3 Context::_pointLight(PointLight& l, Material& m, vec3& point, vec3& norm, v
   float cosBeta = std::max((float)0, dot(R, V));
   float d = distance(l.position, point);
   
-  return m.diffuse * (l.color * cosAlpha) + m.specular * (l.color * pow(cosBeta, m.shininess));
+  vec3 diffuse = m.diffuse * (l.color * cosAlpha);
+  vec3 specular = m.specular * (l.color * pow(cosBeta, m.shininess));
+  return diffuse + specular;
 }
 
 void Context::_drawTriangles() {

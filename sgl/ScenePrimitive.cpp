@@ -64,35 +64,64 @@ Triangle::Triangle(vec4 _v0, vec4 _v1, vec4 _v2, Material* m) {
   material = m;
 }
 
-// source: https://en.wikipedia.org/wiki/M%C3%B6ller%E2%80%93Trumbore_intersection_algorithm
 bool Triangle::FindIntersection(const Ray& ray, float& t) {
-  const float EPSILON = 0.0000001;
-  vec3 edge1, edge2, h, s, q;
-  float a, f, u, v;
-  edge1 = v1 - v0;
-  edge2 = v2 - v0;
-  h = cross(ray.direction, edge2);
-  a = dot(edge1, h);
-  if (a > -EPSILON && a < EPSILON)
-    return false;    // This ray is parallel to this triangle.
-  f = 1.0 / a;
-  s = ray.origin - v0;
-  u = f * dot(s, h);
-  if (u < 0.0 || u > 1.0)
-    return false;
-  q = cross(s, edge1);
-  v = f * dot(ray.direction, q);
-  if (v < 0.0 || u + v > 1.0)
-    return false;
-  // At this stage we can compute t to find out where the intersection point is on the line.
-  t = f * dot(edge2, q);
-  if (t > EPSILON) // ray intersection
+  vec3 e1, e2, pvec, qvec, tvec;
+
+  e1 = v1 - v0;
+  e2 = v2 - v0;
+  pvec = cross(ray.direction, e2);
+
+  float det = dot(pvec, e1);
+
+  if (det != 0)
   {
+    float invDet = 1.0f / det;
+    tvec = ray.origin - v0;
+
+    float u = invDet * dot(tvec, pvec);
+    if (u < 0.0f || u > 1.0f)
+    {
+      return false;
+    }
+    qvec = cross(tvec, e1);
+
+    float v = invDet * dot(qvec, ray.direction);
+    if (v < 0.0f || u + v > 1.0f)
+    {
+      return false;
+    }
+    t = invDet * dot(e2,qvec);
     return true;
   }
-  else // This means that there is a line intersection but not a ray intersection.
+  else
     return false;
 }
+
+//bool Triangle::FindIntersection(const Ray& ray, float& t) {
+//  vec3 e1 = v1 - v0;
+//  vec3 e2 = v2 - v0;
+//  vec3 s1 = cross(ray.direction, e2);
+//  float divisor = dot(s1, e1);
+//  if (divisor == 0.)
+//    return false;
+//  float invDivisor = 1.f / divisor;
+//  // Compute first barycentric coordinate
+//  vec3 d = ray.origin - v0;
+//  float b1 = dot(d, s1) * invDivisor;
+//  if (b1 < 0. || b1 > 1.)
+//    return false;
+//  // Compute second barycentric coordinate
+//  vec3 s2 = cross(d, e1);
+//  float b2 = dot(ray.direction, s2) * invDivisor;
+//  if (b2 < 0. || b1 + b2 > 1.)
+//    return false;
+//  // Compute _t_ to intersection point
+//  t = dot(e2, s2) * invDivisor;
+//
+//  if (t <= 0)
+//    return false;
+//  return true;
+//}
 
 vec3 Triangle::GetNormal(vec3 &p)
 {
