@@ -24,8 +24,8 @@ Context::Context(int id, int width, int height) {
   isDrawing = false;
   pointSize = 1;
     _viewport = { 0, 0, width / 2, height / 2 };
-  _transStacks[0].push(new float[16]);
-  _transStacks[1].push(new float[16]);
+  _transStacks[SGL_MODELVIEW].push(new float[16]);
+  _transStacks[SGL_PROJECTION].push(new float[16]);
   currentMatrix = _transStacks[matrixMode].top();
   _viewportMatrix = new float[16];
   transformChanged = true;
@@ -144,7 +144,7 @@ void Context::drawArc(float cx, float cy, float cz, float radius, float from, fl
 
 void Context::updateTransformMatrix(bool fromCircle) {
   if (!transformChanged) return;
-  matrixMult(_transformMatrix, _transStacks[1].top(), _transStacks[0].top());
+  matrixMult(_transformMatrix, _transStacks[SGL_PROJECTION].top(), _transStacks[SGL_MODELVIEW].top());
   if(fromCircle)
     matrixMult(_fullTransformMatrix, _viewportMatrix, _transformMatrix);
   transformChanged = false;
@@ -243,13 +243,13 @@ Context::~Context(void) {
   _transformMatrix = nullptr;
   delete[] _fullTransformMatrix;
   _fullTransformMatrix = nullptr;
-  while (!_transStacks[0].empty()) {
-    delete[] _transStacks[0].top();
-    _transStacks[0].pop();
+  while (!_transStacks[SGL_MODELVIEW].empty()) {
+    delete[] _transStacks[SGL_MODELVIEW].top();
+    _transStacks[SGL_MODELVIEW].pop();
   }
-  while (!_transStacks[1].empty()) {
-    delete[] _transStacks[1].top();
-    _transStacks[1].pop();
+  while (!_transStacks[SGL_PROJECTION].empty()) {
+    delete[] _transStacks[SGL_PROJECTION].top();
+    _transStacks[SGL_PROJECTION].pop();
   }
 }
 
