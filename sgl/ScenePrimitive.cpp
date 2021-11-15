@@ -19,7 +19,6 @@ Sphere::Sphere(float x, float y, float z, float rad, Material* m) {
 
 // source: http://www.devmaster.net/wiki/Ray-sphere_intersection
 bool Sphere::FindIntersection(const Ray& ray, float& t) {
-
   const vec3 dst = ray.origin - position;
   const float b = dot(dst, ray.direction);
   const float c = dot(dst, dst) - rad * rad;
@@ -37,7 +36,7 @@ bool Sphere::FindIntersection(const Ray& ray, float& t) {
 
 vec3 Sphere::GetNormal(vec3 &p)
 {
-  return p - position;
+  return normalize(p - position);
 }
 
 void Sphere::Transform(float* mat)
@@ -51,7 +50,8 @@ Triangle::Triangle(vec3 _v0, vec3 _v1, vec3 _v2, Material* m) {
   v0 = _v0;
   v1 = _v1;
   v2 = _v2;
-  _normal = cross(v1 - v0, v2 - v0);
+  vec3 e1 = v1 - v0, e2 = v2 - v0;
+  _normal = cross(e1, e2);
   material = m;
 }
 
@@ -59,7 +59,8 @@ Triangle::Triangle(vec4 _v0, vec4 _v1, vec4 _v2, Material* m) {
   v0 = vec3(_v0);
   v1 = vec3(_v1);
   v2 = vec3(_v2);
-  _normal = cross(v1 - v0, v2 - v0);
+  vec3 e1 = v1 - v0, e2 = v2 - v0;
+  _normal = cross(e1, e2);
   material = m;
 }
 

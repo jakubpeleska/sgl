@@ -186,27 +186,22 @@ void Context::clearScene()
 
 void Context::rayTrace()
 {
-  float invProj[16], invCamera[16], invViewPort[16];
+  float invCamera[16], invProj[16], invViewport[16];
   updateTransformMatrix(true);
-  memcpy(invCamera, _transStacks[0].top(), sizeof(float) * 16);
-  memcpy(invProj, _transStacks[1].top(), sizeof(float) * 16);
-  memcpy(invViewPort, _viewportMatrix, sizeof(float) * 16);
-  if (!inverse(invProj) && !inverse(invCamera) && !inverse(invViewPort)) {
+  memcpy(invCamera, _transStacks[SGL_MODELVIEW].top(), sizeof(float) * 16);
+  memcpy(invProj, _transStacks[SGL_PROJECTION].top(), sizeof(float) * 16);
+  memcpy(invViewport, _viewportMatrix, sizeof(float) * 16);
+  if (!inverse(invViewport) && !inverse(invProj) && !inverse(invCamera)) {
     vec4 camPos = vec4(0,0,0,1);
     multVertex(invCamera, camPos);
-    //printVec4(camPos);
     for (int y = 0; y < height; y++) {
       for (int x = 0; x < width; x++) {
         vec4 point = vec4((float)x, (float)y, -1, 1);
-        //multVertex(invProj, point);
-        multVertex(invViewPort, point);
+        multVertex(invViewport, point);
         multVertex(invProj, point);
         point = point / point.w;
         multVertex(invCamera, point);
-        
         Ray r = { camPos, normalize(point - camPos) };
-        //printVec3(r.origin);
-        //printVec3(r.direction);
         float tMin = FLT_MAX, t;
         ScenePrimitive* p = nullptr;
         for (auto prim : scenePrimitives) {
@@ -407,22 +402,14 @@ void Context::_draw8Points(int x, int y, vec4& center)
 
 vec3 Context::_pointLight(PointLight& l, Material& m, vec3& point, vec3& norm, vec3& cam)
 {
-  vec3 ret = vec3();
-
   vec3 L = normalize(l.position - point);
-  vec3 R = reflect(vec3()-L, norm);
+  vec3 R = normalize(reflect(norm, vec3() - L));
   vec3 V = normalize(cam - point);
   float cosAlpha = std::max((float)0, dot(norm, L));
   float cosBeta = std::max((float)0, dot(R, V));
   float d = distance(l.position, point);
-  float aFactor = 1.0 / (1.4 + 0.1 * d + 0.1 * d * d);
   
-  ret = ret + m.color * l.color * 0.2;
-  ret = ret + m.diffuse * (l.color * cosAlpha);
-  ret = ret + m.specular * (l.color * pow(cosBeta, m.shininess));
-  ret = ret * aFactor;
-  
-  return ret;
+  return m.diffuse * (l.color * cosAlpha) + m.specular * (l.color * pow(cosBeta, m.shininess));
 }
 
 void Context::_drawTriangles() {

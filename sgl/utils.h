@@ -67,7 +67,7 @@ float dot(const vec4& v1, const vec4&v2);
 float dot(const vec3& v1, const vec3& v2);
 vec3 cross(const vec3& v1, const vec3& v2);
 vec3 reflect(const vec3& normal, const vec3& in);
-vec3 reflect(const vec3& normal, const vec3& in, float ior);
+vec3 refract(const vec3& normal, const vec3& in, float ior);
 float length(const vec3& v);
 float distance(const vec3& a, const vec3& b);
 void refractedDirection(const vec4& normal, const vec4& in, vec4& out, float ior);

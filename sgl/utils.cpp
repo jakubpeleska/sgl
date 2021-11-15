@@ -141,7 +141,7 @@ float dot(const vec4& v1, const vec4& v2)
 
 float dot(const vec3& v1, const vec3& v2)
 {
-    return (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z) / (sqrt(v1.x * v1.x + v1.y * v1.y + v1.z * v1.z) * sqrt(v2.x * v2.x + v2.y * v2.y + v2.z * v2.z));
+    return (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z);
 }
 
 vec3 cross(const vec3& v1, const vec3& v2)
@@ -151,15 +151,16 @@ vec3 cross(const vec3& v1, const vec3& v2)
 
 vec3 reflect(const vec3& normal, const vec3& in)
 {
-  float scalar = 2 * dot(in, normal);
-  return vec3(in.x - scalar * normal.x, in.y - scalar * normal.y, in.z - scalar * normal.z);
+  return in - normal * (2.0 * dot(normal, in));
 }
 
-vec3 reflect(const vec3& normal, const vec3& in, float ior)
+vec3 refract(const vec3& normal, const vec3& in, float ior)
 {
-  float cosTheta = dot(normal, in);
-  float scalar = sqrt(1 - ior * ior * (1 - cosTheta * cosTheta)) + ior * cosTheta;
-  return vec3(ior * in.x - scalar * normal.x, ior * in.y - scalar * normal.y, ior * in.z - scalar * normal.z);
+  float k = 1.0 - ior * ior * (1.0 - dot(normal, in) * dot(normal, in));
+  if (k < 0.0)
+    return vec3();
+  else
+    return in * ior - normal * (ior * dot(normal, in) + sqrt(k));
 }
 
 float length(const vec3& v)
