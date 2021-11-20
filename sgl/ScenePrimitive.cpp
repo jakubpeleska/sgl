@@ -71,28 +71,27 @@ bool Triangle::FindIntersection(const Ray& ray, float& t) {
 
   float det = dot(p, e1);
 
-  if (det > 0)
+  if (det <= 0.0f)
   {
-    float invDet = 1.0f / det;
-    r = ray.origin - v0;
-
-    float u = invDet * dot(r, p);
-    if (u < 0.0f || u > 1.0f)
-    {
-      return false;
-    }
-    q = cross(r, e1);
-
-    float v = invDet * dot(q, ray.direction);
-    if (v < 0.0f || u + v > 1.0f)
-    {
-      return false;
-    }
-    t = invDet * dot(e2,q);
-    return t > 0.0;
-  }
-  else
     return false;
+  }
+  float invDet = 1.0f / det;
+  r = ray.origin - v0;
+
+  float u = invDet * dot(r, p);
+  if (u < 0.0f || u > 1.0f)
+  {
+    return false;
+  }
+  q = cross(r, e1);
+
+  float v = invDet * dot(q, ray.direction);
+  if (v < 0.0f || u + v > 1.0f)
+  {
+    return false;
+  }
+  t = invDet * dot(e2,q);
+  return t > 0.0;
 }
 
 vec3 Triangle::GetNormal(vec3 &p)

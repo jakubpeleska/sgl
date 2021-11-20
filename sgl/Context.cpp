@@ -221,7 +221,9 @@ void Context::rayTrace()
           vec3 cam = vec3(camPos);
           for (Light* light : lights) {
             if (dynamic_cast<PointLight*>(light) != nullptr) {
-              color = color + _pointLight(*((PointLight*)light), *p->material, intersection, n, cam);
+              if (_isLightVisible(*((PointLight*)light), intersection, p)) {
+                color = color + _pointLight(*((PointLight*)light), *p->material, intersection, n, cam);
+              }
             }
           }
           unsigned index = (y * width + x);
@@ -418,6 +420,19 @@ vec3 Context::_pointLight(PointLight& l, Material& m, vec3& point, vec3& norm, v
   vec3 diffuse = m.diffuse * (l.color * cosAlpha);
   vec3 specular = m.specular * (l.color * pow(cosBeta, m.shininess));
   return diffuse + specular;
+}
+
+bool Context::_isLightVisible(PointLight& l, vec3& i, ScenePrimitive* p) {
+  Ray r = { i, l.position - i};
+  for (auto prim : scenePrimitives) {
+    if (prim == p) continue;
+    float t;
+    bool isHit = prim->FindIntersection(r, t);
+    if (isHit && t <= 1 && t >= 0) {
+      return false;
+    }
+  }
+  return true;
 }
 
 void Context::_drawTriangles() {
