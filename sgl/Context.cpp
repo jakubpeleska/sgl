@@ -189,6 +189,31 @@ void Context::clearScene()
   lights.clear();
 }
 
+void Context::refraction(const Ray & dir, const vec3& n, const Material& material, const vec3& pos, Ray& refracted)
+{
+    refracted.origin = pos;
+
+    float gamma;
+    float cosA = dot(n, dir.direction);
+    vec3 normal = n;
+    if (cosA < 0) {
+        gamma = 1 / material.ior;
+    }
+    else
+    {
+        gamma = material.ior;
+        cosA = -cosA;
+        normal = normal * (-1);
+    }
+    float sqrterm = 1.0 - gamma * gamma * (1.0 - cosA * cosA);
+    
+    if (sqrterm > 0.0) {
+        sqrterm = cosA * gamma + sqrt(sqrterm);
+        refracted.direction = normal * (-sqrterm) + dir.direction * gamma;
+    }
+    // else: total reflection
+}
+
 void Context::rayTrace()
 {
   float invCamera[16], invVPW[16];
