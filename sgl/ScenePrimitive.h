@@ -22,8 +22,6 @@ struct Ray
 {
 	vec3 origin;
 	vec3 direction;
-	bool inObject;
-	Ray() { inObject = false; }
 };
 
 class ScenePrimitive {

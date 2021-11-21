@@ -211,7 +211,7 @@ void Context::refraction(const Ray & dir, const vec3& n, const Material& materia
         sqrterm = cosA * gamma + sqrt(sqrterm);
         refracted.direction = normal * (-sqrterm) + dir.direction * gamma;
     }
-    // else: total reflection
+    // else: total refraction
 }
 
 void Context::rayTrace()
