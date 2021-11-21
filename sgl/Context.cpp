@@ -222,7 +222,7 @@ vec3 Context::refraction(const Ray & dir, const vec3& n, const Material& materia
     // else: total reflection
 }
 
-vec3 Context::rayTraceRecursive(char count, Ray& ray)
+vec3 Context::rayTraceRecursive(char count, Ray& ray, float strength)
 {
     float tMin = FLT_MAX, t;
     ScenePrimitive* p = nullptr;
@@ -252,10 +252,10 @@ vec3 Context::rayTraceRecursive(char count, Ray& ray)
 
         if (count < MAX_RAY_RECURSION_DEPTH) {
             Ray r = { position, reflect(normal, ray.direction) };
-            vec3 colorRefl = rayTraceRecursive(count + 1, r);
-            r = { position, refraction(ray, normal, *p->material) };
-            vec3 colorRefr = rayTraceRecursive(count + 1, r);
-            ret += colorRefl * refl + colorRefr * (1 - refl);
+            vec3 colorRefl = rayTraceRecursive(count + 1, r, refl);
+            r = { position, refract(normal,ray.direction, p->material->ior) };
+            vec3 colorRefr = rayTraceRecursive(count + 1, r, 1 - refl);
+            ret += (colorRefl * refl + colorRefr * (1 - refl));
         }
         return ret;
     }
@@ -290,8 +290,8 @@ void Context::rayTrace()
         }
         
         if (p != nullptr) {
-          /*
-          vec3 intersection = r.origin + r.direction * tMin;
+          
+          /*vec3 intersection = r.origin + r.direction * tMin;
           vec3 n = p->GetNormal(intersection);
           vec3 color = vec3();
           vec3 cam = vec3(camPos);
@@ -303,7 +303,7 @@ void Context::rayTrace()
             }
           }*/
 
-          vec3 color = rayTraceRecursive(0, r);
+          vec3 color = rayTraceRecursive(0, r, 1);
 
           unsigned index = (y * width + x);
           unsigned colorIndex = index * 3;
