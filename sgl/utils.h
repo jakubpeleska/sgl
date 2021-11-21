@@ -33,6 +33,7 @@ struct vec3 {
     vec3(const vec3& v) : x(v.x), y(v.y), z(v.z) {}
     vec3(const vec4& v) : x(v.x), y(v.y), z(v.z) {}
     vec3 operator +(const vec3& v) const;
+    void operator +=(const vec3& v);
     vec3 operator -(const vec3& v) const;
     vec3 operator *(const float s) const;
     vec3 operator *(const vec3& v) const;

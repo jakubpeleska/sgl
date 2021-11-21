@@ -322,6 +322,13 @@ vec3 vec3::operator +(const vec3& v) const
     return vec3(x + v.x, y + v.y, z + v.z);
 }
 
+void vec3::operator +=(const vec3& v)
+{
+    this->x += v.x;
+    this->y += v.y;
+    this->z += v.z;
+}
+
 vec3 vec3::operator -(const vec3& v) const
 {
     return vec3(x - v.x, y - v.y, z - v.z);
@@ -361,6 +368,8 @@ vec4 vec4::operator/(const float s) const
 {
   return vec4(x / s, y / s, z / s, w / s);
 }
+
+
 
 //---------------------------------------------------------------------------
 // Debug

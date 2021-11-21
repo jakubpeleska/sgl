@@ -190,16 +190,16 @@ void Context::clearScene()
   lights.clear();
 }
 
-void Context::reflection(const Ray& dir, const vec3& normal, const vec3& pos, Ray& reflected)
+float Context::reflectivity(float incidentAngle, float ior)
 {
-    reflected.origin = pos;
-    reflected.direction = dir.direction - normal * 2 *(dot(normal, dir.direction));
+    float val1 = sqrt(1 - pow(ior * sin(incidentAngle),2));
+    float val2 = ior * cos(incidentAngle);
+    // transmittivity is 1 - returned value
+    return pow((val2 - val1)/(val2 + val1), 2);
 }
 
-void Context::refraction(const Ray & dir, const vec3& n, const Material& material, const vec3& pos, Ray& refracted)
+vec3 Context::refraction(const Ray & dir, const vec3& n, const Material& material)
 {
-    refracted.origin = pos;
-
     float gamma;
     float cosA = dot(n, dir.direction);
     vec3 normal = n;
@@ -216,14 +216,50 @@ void Context::refraction(const Ray & dir, const vec3& n, const Material& materia
     
     if (sqrterm > 0.0) {
         sqrterm = cosA * gamma + sqrt(sqrterm);
-        refracted.direction = normal * (-sqrterm) + dir.direction * gamma;
+        return normal * (-sqrterm) + dir.direction * gamma;;
     }
+    return { 0,0,0 };
     // else: total reflection
 }
 
-void rayTraceRecursive(char count, vec3 & color)
+vec3 Context::rayTraceRecursive(char count, Ray& ray)
 {
+    float tMin = FLT_MAX, t;
+    ScenePrimitive* p = nullptr;
+    // find the closest primitive that intersects the ray
+    for (auto prim : scenePrimitives) {
+        t = FLT_MAX;
+        bool isHit = prim->FindIntersection(ray, t);
+        if (isHit && t < tMin) {
+            tMin = t;
+            p = prim;
+        }
+    }
+    if (p != nullptr) {
+        vec3 position = ray.origin + ray.direction * tMin;
+        vec3 normal = p->GetNormal(position);
+        float incAngle = acos(dot(ray.direction, normal));
+        float refl = reflectivity(incAngle,p->material->ior);
 
+        vec3 ret = { 0,0,0 };
+        for (Light* light : lights) {
+            if (dynamic_cast<PointLight*>(light) != nullptr) {
+                if (_isLightVisible(*((PointLight*)light), position, p)) {
+                    ret +=  _pointLight(*((PointLight*)light), *p->material, position, normal, ray.origin);
+                }
+            }
+        }
+
+        if (count < MAX_RAY_RECURSION_DEPTH) {
+            Ray r = { position, reflect(normal, ray.direction) };
+            vec3 colorRefl = rayTraceRecursive(count + 1, r);
+            r = { position, refraction(ray, normal, *p->material) };
+            vec3 colorRefr = rayTraceRecursive(count + 1, r);
+            ret += colorRefl * refl + colorRefr * (1 - refl);
+        }
+        return ret;
+    }
+    return { 0,0,0 };
 }
 
 void Context::rayTrace()
@@ -240,7 +276,7 @@ void Context::rayTrace()
         vec4 point = vec4((float)x, (float)y, -1, 1);
         multVertex(invVPW, point);
         point = point / point.w;
-        Ray r = { camPos, normalize(camPos - point), 1 };
+        Ray r = { camPos, normalize(camPos - point)};
 
         float tMin = FLT_MAX, t;
         ScenePrimitive* p = nullptr;
@@ -252,7 +288,9 @@ void Context::rayTrace()
             p = prim;
           }
         }
+        
         if (p != nullptr) {
+          /*
           vec3 intersection = r.origin + r.direction * tMin;
           vec3 n = p->GetNormal(intersection);
           vec3 color = vec3();
@@ -260,10 +298,13 @@ void Context::rayTrace()
           for (Light* light : lights) {
             if (dynamic_cast<PointLight*>(light) != nullptr) {
               if (_isLightVisible(*((PointLight*)light), intersection, p)) {
-                color = color + _pointLight(*((PointLight*)light), *p->material, intersection, n, cam);
+                color += _pointLight(*((PointLight*)light), *p->material, intersection, n, cam);
               }
             }
-          }
+          }*/
+
+          vec3 color = rayTraceRecursive(0, r);
+
           unsigned index = (y * width + x);
           unsigned colorIndex = index * 3;
           colorBuffer[colorIndex] = color.x;
@@ -461,7 +502,7 @@ vec3 Context::_pointLight(PointLight& l, Material& m, vec3& point, vec3& norm, v
 }
 
 bool Context::_isLightVisible(PointLight& l, vec3& i, ScenePrimitive* p) {
-  Ray r = { i, l.position - i, 1};
+  Ray r = { i, l.position - i};
   for (auto prim : scenePrimitives) {
     if (prim == p) continue;
     float t;
