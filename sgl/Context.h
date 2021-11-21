@@ -161,4 +161,5 @@ private:
   vec3 _pointLight(PointLight &l, Material &m, vec3 &pos, vec3 &norm, vec3& cam);
   bool _isLightVisible(PointLight& l, vec3& i, ScenePrimitive* p);
   void refraction(const Ray& dir, const vec3& normal, const Material& material, const vec3& pos, Ray& refracted);
+  void reflection(const Ray& dir, const vec3& normal, const vec3& pos, Ray& reflected);
 };

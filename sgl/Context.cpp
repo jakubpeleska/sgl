@@ -1,6 +1,7 @@
 #define _USE_MATH_DEFINES
 
 #define GET_DEPTH_VALUE(z0, z1, t) 1 / (z0 + t * (z1 - z0))
+#define MAX_RAY_RECURSION_DEPTH 8
 
 #include <algorithm>
 #include <cfloat>
@@ -189,6 +190,12 @@ void Context::clearScene()
   lights.clear();
 }
 
+void Context::reflection(const Ray& dir, const vec3& normal, const vec3& pos, Ray& reflected)
+{
+    reflected.origin = pos;
+    reflected.direction = dir.direction - normal * 2 *(dot(normal, dir.direction));
+}
+
 void Context::refraction(const Ray & dir, const vec3& n, const Material& material, const vec3& pos, Ray& refracted)
 {
     refracted.origin = pos;
@@ -211,7 +218,12 @@ void Context::refraction(const Ray & dir, const vec3& n, const Material& materia
         sqrterm = cosA * gamma + sqrt(sqrterm);
         refracted.direction = normal * (-sqrterm) + dir.direction * gamma;
     }
-    // else: total refraction
+    // else: total reflection
+}
+
+void rayTraceRecursive(char count, vec3 & color)
+{
+
 }
 
 void Context::rayTrace()
@@ -228,7 +240,8 @@ void Context::rayTrace()
         vec4 point = vec4((float)x, (float)y, -1, 1);
         multVertex(invVPW, point);
         point = point / point.w;
-        Ray r = { camPos, normalize(camPos - point) };
+        Ray r = { camPos, normalize(camPos - point), 1 };
+
         float tMin = FLT_MAX, t;
         ScenePrimitive* p = nullptr;
         for (auto prim : scenePrimitives) {
@@ -448,7 +461,7 @@ vec3 Context::_pointLight(PointLight& l, Material& m, vec3& point, vec3& norm, v
 }
 
 bool Context::_isLightVisible(PointLight& l, vec3& i, ScenePrimitive* p) {
-  Ray r = { i, l.position - i};
+  Ray r = { i, l.position - i, 1};
   for (auto prim : scenePrimitives) {
     if (prim == p) continue;
     float t;
