@@ -162,5 +162,5 @@ private:
   bool _isLightVisible(PointLight& l, vec3& i, ScenePrimitive* p);
   vec3 refraction(const Ray& dir, const vec3& normal, const Material& material);
   float reflectivity(float incidentAngle, float ior);
-  vec3 rayTraceRecursive(char count, Ray& ray, float strength);
+  vec3 rayTraceRecursive(char count, Ray& ray);
 };
