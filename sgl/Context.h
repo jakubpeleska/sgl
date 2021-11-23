@@ -159,5 +159,5 @@ private:
   /// Calculate color from point light.
   /// </summary>
   vec3 _pointLight(PointLight &l, Material &m, vec3 &pos, vec3 &norm, vec3& cam);
-  bool _isLightVisible(PointLight& l, vec3& i, ScenePrimitive* p);
+  bool _isLightVisible(PointLight& l, vec3& i);
 };
