@@ -1,6 +1,7 @@
 #pragma once
 #include "utils.h"
 #include <math.h>
+#include <cfloat>
 
 struct Material 
 {
@@ -24,11 +25,19 @@ struct Ray
 	vec3 direction;
 };
 
+struct HitInfo
+{
+	float t;
+	vec3 position;
+	vec3 normal;
+	HitInfo() : t(FLT_MAX), position(vec3()), normal(vec3()) {}
+};
+
 class ScenePrimitive {
 	public:
 		Material* material;
-		// void virtual collider() = 0;
-		virtual bool FindIntersection(const Ray& ray, float& t) = 0;
+		
+		virtual bool FindIntersection(const Ray& ray, HitInfo& h) = 0;
 		virtual vec3 GetNormal(vec3 &p) = 0;
 		virtual void Transform(float* mat) = 0;
 		virtual ~ScenePrimitive() {};
@@ -36,12 +45,12 @@ class ScenePrimitive {
 
 class Sphere: public ScenePrimitive {
 	public:
-		float rad;
+		float radius;
 		vec3 position;
 
 		Sphere(float x, float y, float z, float rad, Material* m);
 
-		bool FindIntersection(const Ray& ray, float& t);
+		bool FindIntersection(const Ray& ray, HitInfo& h);
 		vec3 GetNormal(vec3 &p);
 		void Transform(float* mat);
 
@@ -57,8 +66,9 @@ class Triangle: public ScenePrimitive {
 		Triangle(vec3 _v0, vec3 _v1, vec3 _v2, Material* m);
 		Triangle(vec4 _v0, vec4 _v1, vec4 _v2, Material* m);
 
-		bool FindIntersection(const Ray& ray, float& t);
+		bool FindIntersection(const Ray& ray, HitInfo& h);
 		vec3 GetNormal(vec3 &p);
 		void Transform(float* mat);
 		~Triangle() {};
 };
+

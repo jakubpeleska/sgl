@@ -3,11 +3,9 @@
 #define GET_DEPTH_VALUE(z0, z1, t) 1 / (z0 + t * (z1 - z0))
 
 #include <algorithm>
-#include <cfloat>
 #include <cmath>
 #include <cstring>
 #include <set>
-#include <limits>
 
 #include "Context.h"
 #include "Light.h"
@@ -203,25 +201,32 @@ void Context::rayTrace()
         vec4 point = vec4((float)x, (float)y, -1, 1);
         multVertex(invVPW, point);
         point = point / point.w;
-        Ray r = { camPos, normalize(camPos - point) };
-        float tMin = FLT_MAX, t;
+        Ray r = { camPos, camPos - point };
+        HitInfo h;
         ScenePrimitive* p = nullptr;
-        for (auto prim : scenePrimitives) {
-          t = FLT_MAX;
-          bool isHit = prim->FindIntersection(r, t);
-          if (isHit && t < tMin) {
-            tMin = t;
-            p = prim;
+        for (int i = 0; i < scenePrimitives.size(); i++) {
+          // Backface culling - temporary!
+          if (dynamic_cast<Triangle*>(scenePrimitives[i]) != nullptr) {
+            if (dot(scenePrimitives[i]->GetNormal(r.origin), r.direction) > 0.0) {
+              continue;
+            }
+          }
+          if (scenePrimitives[i]->FindIntersection(r, h)) {
+            p = scenePrimitives[i];
           }
         }
         if (p != nullptr) {
-          vec3 intersection = r.origin + r.direction * tMin;
-          vec3 n = p->GetNormal(intersection);
           vec3 color = vec3();
           vec3 cam = vec3(camPos);
-          for (Light* light : lights) {
-            if (dynamic_cast<PointLight*>(light) != nullptr) {
-              color = color + _pointLight(*((PointLight*)light), *p->material, intersection, n, cam);
+          h.position = r.origin + r.direction * h.t;
+          h.normal = p->GetNormal(h.position);
+          normalize(&h.normal);
+          for (int i = 0; i < lights.size(); i++) {
+            if (dynamic_cast<PointLight*>(lights[i]) != nullptr) {
+              PointLight& l = *((PointLight*)lights[i]);
+              if (_isLightVisible(l, h.position)) {
+                color = color + _pointLight(l, *p->material, h.position, h.normal, cam);
+              }
             }
           }
           unsigned index = (y * width + x);
@@ -230,7 +235,7 @@ void Context::rayTrace()
           colorBuffer[colorIndex + 1] = color.y;
           colorBuffer[colorIndex + 2] = color.z;
           if (depthEnabled) {
-            depthBuffer[index] = tMin;
+            depthBuffer[index] = h.t / length(r.direction);
           }
         }
       }
@@ -409,15 +414,29 @@ void Context::_draw8Points(int x, int y, vec4& center)
 
 vec3 Context::_pointLight(PointLight& l, Material& m, vec3& point, vec3& norm, vec3& cam)
 {
-  vec3 L = normalize(l.position - point);
-  vec3 R = normalize(reflect(norm, vec3() - L));
-  vec3 V = normalize(cam - point);
+  vec3 L = l.position - point;
+  normalize(&L);
+  vec3 R = reflect(norm, vec3() - L);
+  normalize(&R);
+  vec3 V = cam - point;
+  normalize(&V);
   float cosAlpha = std::max((float)0, dot(norm, L));
   float cosBeta = std::max((float)0, dot(R, V));
   
   vec3 diffuse = m.diffuse * (l.color * cosAlpha);
   vec3 specular = m.specular * (l.color * pow(cosBeta, m.shininess));
   return diffuse + specular;
+}
+
+bool Context::_isLightVisible(PointLight& l, vec3& i) {
+  Ray r = { i, l.position - i};
+  HitInfo h;
+  for (int i = 0; i < scenePrimitives.size(); i++) {
+    if (scenePrimitives[i]->FindIntersection(r, h) && h.t <= 1) {
+      return false;
+    }
+  }
+  return true;
 }
 
 void Context::_drawTriangles() {
