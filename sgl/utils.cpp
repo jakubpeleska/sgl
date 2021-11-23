@@ -136,7 +136,7 @@ void matrixRotate(float *target, float angle, float cx, float cy) {}
 
 float dot(const vec4& v1, const vec4& v2) 
 {
-    return (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z) / (sqrt(v1.x * v1.x + v1.y * v1.y + v1.z * v1.z) * sqrt(v2.x * v2.x + v2.y * v2.y + v2.z * v2.z));
+    return (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z);
 }
 
 float dot(const vec3& v1, const vec3& v2)
@@ -160,7 +160,7 @@ vec3 refract(const vec3& normal, const vec3& in, float ior)
   if (k < 0.0)
     return vec3();
   else
-    return in * ior - normal * (ior * dot(normal, in) + sqrt(k));
+    return in * ior - normal * (ior * dot(normal, in) + std::sqrt(k));
 }
 
 float length(const vec3& v)
@@ -176,7 +176,7 @@ float distance(const vec3& a, const vec3& b)
 void refractedDirection(const vec4& normal, const vec4& in, vec4& out, float ior)
 {
     float cosTheta = dot(normal, in);
-    float scalar = sqrt(1 - ior * ior * (1 - cosTheta * cosTheta)) + ior * cosTheta;
+    float scalar = std::sqrt(1 - ior * ior * (1 - cosTheta * cosTheta)) + ior * cosTheta;
     out.x = ior * in.x - scalar * normal.x;
     out.y = ior * in.y - scalar * normal.y;
     out.z = ior * in.z - scalar * normal.z;
@@ -184,9 +184,9 @@ void refractedDirection(const vec4& normal, const vec4& in, vec4& out, float ior
 
 float reflectivity(float cosTheta, float ior)
 {
-    float sinTheta = sin(acos(cosTheta)),
+    float sinTheta = std::sin(std::acos(cosTheta)),
           iorCosTheta = ior * cosTheta,
-          var = sqrt(1 - ior * ior * sinTheta * sinTheta);
+          var = std::sqrt(1 - ior * ior * sinTheta * sinTheta);
     return powf((iorCosTheta - var)/(iorCosTheta + var), 2);
 }
 
@@ -221,9 +221,9 @@ int inverse(float* x) {
 				{
 					if (ipiv[k] == 0)
 					{
-						if (fabs(x[k + n * j]) >= big)
+						if (std::fabs(x[k + n * j]) >= big)
 						{
-							big = fabs(x[k + n * j]);
+							big = std::fabs(x[k + n * j]);
 							irow = j;
 							icol = k;
 						}
@@ -285,7 +285,7 @@ void fromHomogeneous(vec4* v) {
 }
 
 void normalize(vec4* v) {
-  float size = sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
+  float size = std::sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
   if (size == 1.0 || size == 0.0)
     return;
   v->x /= size;
@@ -294,14 +294,14 @@ void normalize(vec4* v) {
 }
 
 void normalize(vec3* v) {
-  float size = sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
+  float size = std::sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
   if (size == 1.0 || size == 0.0)
     return;
   *v = *v / size;
 }
 
-vec4 normalize(vec4 v) {
-  float size = sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+vec4 normalize(vec4& v) {
+  float size = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
   if (size == 1.0 || size == 0.0)
     return v;
   v.x /= size;
@@ -310,8 +310,8 @@ vec4 normalize(vec4 v) {
   return v;
 }
 
-vec3 normalize(vec3 v) {
-  float size = sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+vec3 normalize(vec3& v) {
+  float size = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
   if (size == 1.0 || size == 0.0)
     return v;
   return v / size;

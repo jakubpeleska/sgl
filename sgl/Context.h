@@ -159,7 +159,7 @@ private:
   /// Calculate color from point light.
   /// </summary>
   vec3 _pointLight(PointLight &l, Material &m, vec3 &pos, vec3 &norm, vec3& cam);
-  bool _isLightVisible(PointLight& l, vec3& i, ScenePrimitive* p);
+  bool _isLightVisible(PointLight& l, vec3& i);
   vec3 refraction(const Ray& dir, const vec3& normal, const Material& material);
   float reflectivity(float incidentAngle, float ior);
   vec3 rayTraceRecursive(char count, Ray& ray);

@@ -1,5 +1,8 @@
 #include "ScenePrimitive.h"
 #include <stdio.h>
+#include <cmath>
+
+#define ERROR_DEVIATION 0.0001
 
 Material::Material(vec3 _color, float _kd, float _ks, float _shine, float _T, float _ior)
 {
@@ -8,35 +11,37 @@ Material::Material(vec3 _color, float _kd, float _ks, float _shine, float _T, fl
   specular = vec3(_ks, _ks, _ks);
   shininess = _shine;
   tr = _T;
+  ks = _ks;
   ior = _ior;
 }
 
-Sphere::Sphere(float x, float y, float z, float rad, Material* m) {
+Sphere::Sphere(float x, float y, float z, float radius, Material* m) {
 	this->position = { x, y, z };
-	this->rad = rad;
+	this->radius = radius;
 	this->material = m;
 }
 
-// source: http://www.devmaster.net/wiki/Ray-sphere_intersection
-bool Sphere::FindIntersection(const Ray& ray, float& t) {
+bool Sphere::FindIntersection(const Ray& ray, HitInfo& h) {
   const vec3 dst = ray.origin - position;
-  const float b = dot(dst, ray.direction);
-  const float c = dot(dst, dst) - rad * rad;
-  const float d = b * b - c;
+  float a = dot(ray.direction, ray.direction);
+  float b = 2.0 * dot(dst, ray.direction);
+  float c = dot(dst, dst) - radius * radius;
+  float discriminant = b * b - 4 * a * c;
 
-  if (d > 0) {
-    t = -b - sqrtf(d);
-    if (t < 0.0f)
-      t = -b + sqrtf(d);
-
-    return t > 0.0f;
+  if (discriminant < -ERROR_DEVIATION) {
+    return false;
+  }
+  float t = (-b - std::sqrt(discriminant)) / (2.0 * a);
+  if (t > 0.0 && t < h.t) {
+    h.t = t;
+    return true;
   }
   return false;
 }
 
 vec3 Sphere::GetNormal(vec3 &p)
 {
-  return normalize(p - position);
+  return p - position;
 }
 
 void Sphere::Transform(float* mat)
@@ -49,8 +54,8 @@ Triangle::Triangle(vec3 _v0, vec3 _v1, vec3 _v2, Material* m) {
   v1 = _v1;
   v2 = _v2;
   vec3 e1 = v1 - v0, e2 = v2 - v0;
-  _normal = cross(e1, e2);
-  material = m;
+  this->_normal = cross(e1, e2);
+  this->material = m;
 }
 
 Triangle::Triangle(vec4 _v0, vec4 _v1, vec4 _v2, Material* m) {
@@ -58,11 +63,11 @@ Triangle::Triangle(vec4 _v0, vec4 _v1, vec4 _v2, Material* m) {
   v1 = vec3(_v1);
   v2 = vec3(_v2);
   vec3 e1 = v1 - v0, e2 = v2 - v0;
-  _normal = normalize(cross(e1, e2));
+  _normal = cross(e1, e2);
   material = m;
 }
 
-bool Triangle::FindIntersection(const Ray& ray, float& t) {
+bool Triangle::FindIntersection(const Ray& ray, HitInfo& h) {
   vec3 e1, e2, p, q, r;
 
   e1 = v1 - v0;
@@ -71,7 +76,7 @@ bool Triangle::FindIntersection(const Ray& ray, float& t) {
 
   float det = dot(p, e1);
 
-  if (det <= 0.0f)
+  if (det < -ERROR_DEVIATION)
   {
     return false;
   }
@@ -90,8 +95,12 @@ bool Triangle::FindIntersection(const Ray& ray, float& t) {
   {
     return false;
   }
-  t = invDet * dot(e2,q);
-  return t > 0.0;
+  float t = invDet * dot(e2,q);
+  if (t > 0.0 && t < h.t) {
+    h.t = t;
+    return true;
+  }
+  return false;
 }
 
 vec3 Triangle::GetNormal(vec3 &p)
