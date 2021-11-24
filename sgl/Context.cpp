@@ -204,30 +204,6 @@ float Context::reflectivity(float incidentAngle, float ior)
     return pow((val2 - val1)/(val2 + val1), 2);
 }
 
-vec3 Context::refraction(const Ray & dir, const vec3& n, const Material& material)
-{
-    float gamma;
-    float cosA = dot(n, dir.direction);
-    vec3 normal = n;
-    if (cosA < 0) {
-        gamma = 1 / material.ior;
-    }
-    else
-    {
-        gamma = material.ior;
-        cosA = -cosA;
-        normal = normal * (-1);
-    }
-    float sqrterm = 1.0 - gamma * gamma * (1.0 - cosA * cosA);
-    
-    if (sqrterm > 0.0) {
-        sqrterm = cosA * gamma + sqrt(sqrterm);
-        return normal * (-sqrterm) + dir.direction * gamma;;
-    }
-    return { 0,0,0 };
-    // else: total reflection
-}
-
 vec3 Context::rayTraceRecursive(char count, Ray& ray)
 {
     ScenePrimitive* p = nullptr;
@@ -257,16 +233,15 @@ vec3 Context::rayTraceRecursive(char count, Ray& ray)
         if (count < MAX_RAY_RECURSION_DEPTH) {
             vec3 colorRefl = { 0,0,0 };
             vec3 colorRefr = { 0,0,0 };
-            if (p->material->tr != 0) {
+            if (p->material->ks != 0) {
                 Ray r = { position, reflect(normal, ray.direction) };
                 colorRefl = rayTraceRecursive(count + 1, r);
             }
-            if (p->material->ks != 0) {
-                Ray r = { position, refract(normal,ray.direction, p->material->ior) };
+            if (p->material->tr != 0) {
+                Ray r = { position, refract(normal, ray.direction, p->material->ior) };
                 colorRefr = rayTraceRecursive(count + 1, r);
             }
             ret += colorRefl * p->material->ks + colorRefr * p->material->tr;
-            
         }
         return ret;
     }
@@ -317,7 +292,13 @@ void Context::rayTrace()
             }
           }
 
-          
+          std::string s = typeid(*p).name();
+          if (s == "class Sphere" && p->material->specular.x == 0) {
+            //  printf("h");
+          }
+          if (x == 326 && y == 182) {
+                  printf("h");
+          }
           // dorazil jsem primarnim paprskem na misto, uvazuju jen odrazene paprsky pro scenu 1
           {
               // jsem na pozici "intersection" a chci normalu n
