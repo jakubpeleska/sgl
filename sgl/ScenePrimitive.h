@@ -10,6 +10,7 @@ struct Material
 	vec3 specular;
 	float shininess;
 	float tr;
+	float ks;
 	float ior;
 	Material(vec3 color, float _kd, float _ks, float _shine, float _T, float _ior);
 };

@@ -156,11 +156,22 @@ vec3 reflect(const vec3& normal, const vec3& in)
 
 vec3 refract(const vec3& normal, const vec3& in, float ior)
 {
-  float k = 1.0 - ior * ior * (1.0 - dot(normal, in) * dot(normal, in));
+  vec3 i = normalize(in);
+  float thetaL = dot(normal, i);
+  vec3 n = normal;
+  float invIor = 1 / ior;
+  if (thetaL < 0) {
+    thetaL *= -1;
+  }
+  else {
+    n = normal * (-1);
+    invIor = ior;
+  }
+  float k = 1.0 - invIor * invIor * (1.0 - thetaL * thetaL);
   if (k < 0.0)
-    return vec3();
+    return (in * invIor) + (n * (invIor * thetaL));
   else
-    return in * ior - normal * (ior * dot(normal, in) + std::sqrt(k));
+    return (in * invIor) + (n * (invIor * thetaL - std::sqrt(k)));
 }
 
 float length(const vec3& v)
@@ -173,13 +184,13 @@ float distance(const vec3& a, const vec3& b)
   return std::sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z));
 }
 
-void refractedDirection(const vec4& normal, const vec4& in, vec4& out, float ior)
+vec3 refractedDirection(const vec3& normal, const vec3& in, float ior)
 {
-    float cosTheta = dot(normal, in);
+    vec3 n = normalize(normal);
+    vec3 i = normalize(in);
+    float cosTheta = dot(n, i);
     float scalar = std::sqrt(1 - ior * ior * (1 - cosTheta * cosTheta)) + ior * cosTheta;
-    out.x = ior * in.x - scalar * normal.x;
-    out.y = ior * in.y - scalar * normal.y;
-    out.z = ior * in.z - scalar * normal.z;
+    return i * ior - n * scalar;
 }
 
 float reflectivity(float cosTheta, float ior)
@@ -310,7 +321,7 @@ vec4 normalize(vec4& v) {
   return v;
 }
 
-vec3 normalize(vec3& v) {
+vec3 normalize(const vec3& v) {
   float size = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
   if (size == 1.0 || size == 0.0)
     return v;
@@ -320,6 +331,13 @@ vec3 normalize(vec3& v) {
 vec3 vec3::operator +(const vec3& v) const
 {
     return vec3(x + v.x, y + v.y, z + v.z);
+}
+
+void vec3::operator +=(const vec3& v)
+{
+    this->x += v.x;
+    this->y += v.y;
+    this->z += v.z;
 }
 
 vec3 vec3::operator -(const vec3& v) const
@@ -360,6 +378,15 @@ vec4 vec4::operator*(const float s) const
 vec4 vec4::operator/(const float s) const
 {
   return vec4(x / s, y / s, z / s, w / s);
+}
+
+//---------------------------------------------------------------------------
+// Other
+//---------------------------------------------------------------------------
+
+float clamp(float v, float l, float h)
+{
+    return v < l ? l : (h < v ? h : v);
 }
 
 //---------------------------------------------------------------------------

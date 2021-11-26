@@ -2,8 +2,6 @@
 #include <stdio.h>
 #include <cmath>
 
-#define ERROR_DEVIATION 0.0001
-
 Material::Material(vec3 _color, float _kd, float _ks, float _shine, float _T, float _ior)
 {
   color = _color;
@@ -11,6 +9,7 @@ Material::Material(vec3 _color, float _kd, float _ks, float _shine, float _T, fl
   specular = vec3(_ks, _ks, _ks);
   shininess = _shine;
   tr = _T;
+  ks = _ks;
   ior = _ior;
 }
 
@@ -27,20 +26,26 @@ bool Sphere::FindIntersection(const Ray& ray, HitInfo& h) {
   float c = dot(dst, dst) - radius * radius;
   float discriminant = b * b - 4 * a * c;
 
-  if (discriminant < -ERROR_DEVIATION) {
-    return false;
-  }
-  float t = (-b - std::sqrt(discriminant)) / (2.0 * a);
-  if (t > 0.0 && t < h.t) {
-    h.t = t;
-    return true;
+  if (discriminant > 0) {
+    float t = (-b - std::sqrt(discriminant)) / (2.0 * a);
+    if (t > INTERSECTION_ERROR && t < h.t) {
+      h.t = t;
+      return true;
+    }
+    t = (-b + std::sqrt(discriminant)) / (2.0 * a);
+    if (t > INTERSECTION_ERROR && t < h.t) {
+      h.t = t;
+      return true;
+    }
   }
   return false;
 }
 
 vec3 Sphere::GetNormal(vec3 &p)
 {
-  return p - position;
+  vec3 n = p - position;
+  normalize(&n);
+  return n;
 }
 
 void Sphere::Transform(float* mat)
@@ -63,6 +68,7 @@ Triangle::Triangle(vec4 _v0, vec4 _v1, vec4 _v2, Material* m) {
   v2 = vec3(_v2);
   vec3 e1 = v1 - v0, e2 = v2 - v0;
   _normal = cross(e1, e2);
+  normalize(&_normal);
   material = m;
 }
 
@@ -75,7 +81,7 @@ bool Triangle::FindIntersection(const Ray& ray, HitInfo& h) {
 
   float det = dot(p, e1);
 
-  if (det < -ERROR_DEVIATION)
+  if (det < -INTERSECTION_ERROR)
   {
     return false;
   }

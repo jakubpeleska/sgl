@@ -3,6 +3,10 @@
 // Static data
 //---------------------------------------------------------------------------
 
+#define MAX_RAY_RECURSION_DEPTH 8
+#define INTERSECTION_ERROR 0.1
+#define LIGHT_ERROR 0.999
+
 /// Identity matrix 4x4
 static const float identity4x4[] = {1, 0, 0, 0, 0, 1, 0, 0,
                                     0, 0, 1, 0, 0, 0, 0, 1};
@@ -33,6 +37,7 @@ struct vec3 {
     vec3(const vec3& v) : x(v.x), y(v.y), z(v.z) {}
     vec3(const vec4& v) : x(v.x), y(v.y), z(v.z) {}
     vec3 operator +(const vec3& v) const;
+    void operator +=(const vec3& v);
     vec3 operator -(const vec3& v) const;
     vec3 operator *(const float s) const;
     vec3 operator *(const vec3& v) const;
@@ -70,7 +75,7 @@ vec3 reflect(const vec3& normal, const vec3& in);
 vec3 refract(const vec3& normal, const vec3& in, float ior);
 float length(const vec3& v);
 float distance(const vec3& a, const vec3& b);
-void refractedDirection(const vec4& normal, const vec4& in, vec4& out, float ior);
+vec3 refractedDirection(const vec3& normal, const vec3& in, float ior);
 float reflectivity(float cosTheta, float ior);
 float transmissivity(float cosTheta, float ior);
 int inverse(float* x);
@@ -78,9 +83,15 @@ void fromHomogeneous(vec4* v);
 void normalize(vec4* v);
 void normalize(vec3* v);
 vec4 normalize(vec4& v);
-vec3 normalize(vec3& v);
+vec3 normalize(const vec3& v);
 void adj(float* matrix, float* adjMat);
 float determinant(float* matrix, int deg);
+
+//---------------------------------------------------------------------------
+// Other
+//---------------------------------------------------------------------------
+
+float clamp(float v, float l, float h);
 
 //---------------------------------------------------------------------------
 // Debug
