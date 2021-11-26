@@ -1,7 +1,5 @@
 #define _USE_MATH_DEFINES
-
 #define GET_DEPTH_VALUE(z0, z1, t) 1 / (z0 + t * (z1 - z0))
-#define MAX_RAY_RECURSION_DEPTH 8
 
 #include <algorithm>
 #include <cmath>
@@ -190,22 +188,9 @@ void Context::clearScene()
   lights.clear();
 }
 
-/// <summary>
-/// Fresnel equation
-/// </summary>
-/// <param name="incidentAngle"></param>
-/// <param name="ior"></param>
-/// <returns></returns>
-float Context::reflectivity(float incidentAngle, float ior)
+vec3 Context::rayTraceRecursive(char depth, Ray& ray)
 {
-    float val1 = sqrt(1 - pow(ior * sin(incidentAngle),2));
-    float val2 = ior * cos(incidentAngle);
-    // transmittivity is 1 - returned value
-    return pow((val2 - val1)/(val2 + val1), 2);
-}
-
-vec3 Context::rayTraceRecursive(char count, Ray& ray)
-{
+    normalize(&ray.direction);
     ScenePrimitive* p = nullptr;
     HitInfo h;
     // find the closest primitive that intersects the ray
@@ -217,9 +202,6 @@ vec3 Context::rayTraceRecursive(char count, Ray& ray)
     if (p != nullptr) {
         vec3 position = ray.origin + ray.direction * h.t;
         vec3 normal = p->GetNormal(position);
-        normalize(&normal);
-        float incAngle = std::acos(dot(ray.direction, normal));
-        // float refl = reflectivity(incAngle,p->material->ior);
 
         vec3 ret = { 0,0,0 };
         for (Light* light : lights) {
@@ -230,16 +212,16 @@ vec3 Context::rayTraceRecursive(char count, Ray& ray)
             }
         }
 
-        if (count < MAX_RAY_RECURSION_DEPTH) {
+        if (depth < MAX_RAY_RECURSION_DEPTH) {
             vec3 colorRefl = { 0,0,0 };
             vec3 colorRefr = { 0,0,0 };
             if (p->material->ks != 0) {
                 Ray r = { position, reflect(normal, ray.direction) };
-                colorRefl = rayTraceRecursive(count + 1, r);
+                colorRefl = rayTraceRecursive(depth + 1, r);
             }
             if (p->material->tr != 0) {
                 Ray r = { position, refract(normal, ray.direction, p->material->ior) };
-                colorRefr = rayTraceRecursive(count + 1, r);
+                colorRefr = rayTraceRecursive(depth + 1, r);
             }
             ret += colorRefl * p->material->ks + colorRefr * p->material->tr;
         }
@@ -263,10 +245,11 @@ void Context::rayTrace()
         multVertex(invVPW, point);
         point = point / point.w;
         Ray r = { camPos, camPos - point };
+        normalize(&r.direction);
         HitInfo h;
         ScenePrimitive* p = nullptr;
         for (int i = 0; i < scenePrimitives.size(); i++) {
-          // Backface culling - temporary!
+          //// Backface culling - temporary!
           if (dynamic_cast<Triangle*>(scenePrimitives[i]) != nullptr) {
             if (dot(scenePrimitives[i]->GetNormal(r.origin), r.direction) > 0.0) {
               continue;
@@ -282,7 +265,6 @@ void Context::rayTrace()
           vec3 cam = vec3(camPos);
           h.position = r.origin + r.direction * h.t;
           h.normal = p->GetNormal(h.position);
-          normalize(&h.normal);
           for (int i = 0; i < lights.size(); i++) {
             if (dynamic_cast<PointLight*>(lights[i]) != nullptr) {
               PointLight& l = *((PointLight*)lights[i]);
@@ -292,28 +274,16 @@ void Context::rayTrace()
             }
           }
 
-          std::string s = typeid(*p).name();
-          if (s == "class Sphere" && p->material->specular.x == 0) {
-            //  printf("h");
+          if (p->material->ks != 0) {
+            Ray refl = { h.position, reflect(h.normal, r.direction) };
+            color += rayTraceRecursive(0, refl) * p->material->ks;
           }
-          if (x == 326 && y == 182) {
-                  printf("h");
-          }
-          // dorazil jsem primarnim paprskem na misto, uvazuju jen odrazene paprsky pro scenu 1
-          {
-              // jsem na pozici "intersection" a chci normalu n
-              // pomoci ni spoctu odrazeny paprsek
-              if (p->material->ks != 0) {
-                  Ray refl = { h.position, reflect(h.normal, r.direction) };
-                  color += rayTraceRecursive(0, refl) * p->material->ks;
-              }
-              if (p->material->tr != 0) {
-                  Ray refr = { h.position, refract(h.normal, r.direction, p->material->ior) };
-                  color += rayTraceRecursive(0, refr) * p->material->tr;
-              }
+
+          if (p->material->tr != 0) {
+            Ray refr = { h.position, refract(h.normal, r.direction, p->material->ior) };
+            color += rayTraceRecursive(0, refr) * p->material->tr;
           }
           
-
           unsigned index = (y * width + x);
           unsigned colorIndex = index * 3;
           colorBuffer[colorIndex] = color.x;
@@ -517,7 +487,7 @@ bool Context::_isLightVisible(PointLight& l, vec3& i) {
   Ray r = { i, l.position - i};
   HitInfo h;
   for (int i = 0; i < scenePrimitives.size(); i++) {
-    if (scenePrimitives[i]->FindIntersection(r, h) && h.t <= 1) {
+    if (scenePrimitives[i]->FindIntersection(r, h) && h.t < LIGHT_ERROR) {
       return false;
     }
   }

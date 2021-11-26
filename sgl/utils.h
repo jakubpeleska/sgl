@@ -3,6 +3,10 @@
 // Static data
 //---------------------------------------------------------------------------
 
+#define MAX_RAY_RECURSION_DEPTH 8
+#define INTERSECTION_ERROR 0.1
+#define LIGHT_ERROR 0.999
+
 /// Identity matrix 4x4
 static const float identity4x4[] = {1, 0, 0, 0, 0, 1, 0, 0,
                                     0, 0, 1, 0, 0, 0, 0, 1};

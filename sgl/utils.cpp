@@ -157,11 +157,21 @@ vec3 reflect(const vec3& normal, const vec3& in)
 vec3 refract(const vec3& normal, const vec3& in, float ior)
 {
   vec3 i = normalize(in);
-  float k = 1.0 - ior * ior * (1.0 - dot(normal, i) * dot(normal, i));
+  float thetaL = dot(normal, i);
+  vec3 n = normal;
+  float invIor = 1 / ior;
+  if (thetaL < 0) {
+    thetaL *= -1;
+  }
+  else {
+    n = normal * (-1);
+    invIor = ior;
+  }
+  float k = 1.0 - invIor * invIor * (1.0 - thetaL * thetaL);
   if (k < 0.0)
-    return vec3();
+    return (in * invIor) + (n * (invIor * thetaL));
   else
-    return i * ior - normal * (ior * dot(normal, i) + std::sqrt(k));
+    return (in * invIor) + (n * (invIor * thetaL - std::sqrt(k)));
 }
 
 float length(const vec3& v)
