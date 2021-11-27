@@ -421,9 +421,6 @@ void sglFrustum(float left, float right, float bottom, float top, float near,
       matrix[12] = matrix[13] = matrix[15] = 0;
 
   sglMultMatrix(matrix);
-  _contextManager->currentContext->z_dTest_add = (near + far) / (far - near);
-  _contextManager->currentContext->z_dTest_mul = 2 * far * near / (far - near);
-
 }
 
 void sglViewport(int x, int y, int width, int height) {

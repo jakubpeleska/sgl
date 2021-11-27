@@ -22,17 +22,17 @@ Sphere::Sphere(float x, float y, float z, float radius, Material* m) {
 bool Sphere::FindIntersection(const Ray& ray, HitInfo& h) {
   const vec3 dst = ray.origin - position;
   float a = dot(ray.direction, ray.direction);
-  float b = 2.0 * dot(dst, ray.direction);
+  float b = 2.0f * dot(dst, ray.direction);
   float c = dot(dst, dst) - radius * radius;
   float discriminant = b * b - 4 * a * c;
 
   if (discriminant > 0) {
-    float t = (-b - std::sqrt(discriminant)) / (2.0 * a);
+    float t = (-b - std::sqrt(discriminant)) / (2.0f * a);
     if (t > INTERSECTION_ERROR && t < h.t) {
       h.t = t;
       return true;
     }
-    t = (-b + std::sqrt(discriminant)) / (2.0 * a);
+    t = (-b + std::sqrt(discriminant)) / (2.0f * a);
     if (t > INTERSECTION_ERROR && t < h.t) {
       h.t = t;
       return true;
@@ -57,8 +57,7 @@ Triangle::Triangle(vec3 _v0, vec3 _v1, vec3 _v2, Material* m) {
   v0 = _v0;
   v1 = _v1;
   v2 = _v2;
-  vec3 e1 = v1 - v0, e2 = v2 - v0;
-  this->_normal = cross(e1, e2);
+  this->_normal = cross(v1 - v0, v2 - v0);
   this->material = m;
 }
 
@@ -66,8 +65,7 @@ Triangle::Triangle(vec4 _v0, vec4 _v1, vec4 _v2, Material* m) {
   v0 = vec3(_v0);
   v1 = vec3(_v1);
   v2 = vec3(_v2);
-  vec3 e1 = v1 - v0, e2 = v2 - v0;
-  _normal = cross(e1, e2);
+  _normal = cross(v1 - v0, v2 - v0);
   normalize(&_normal);
   material = m;
 }

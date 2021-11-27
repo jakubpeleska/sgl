@@ -36,9 +36,6 @@ public:
   std::stack<float *> *getCurrentStack();
   void setViewportTransform(int x, int y, int width, int height);
 
-  int z_dTest_add;
-  int z_dTest_mul;
-
   // Scene variables // prototype
   std::vector<ScenePrimitive*> scenePrimitives;
   std::vector<Light*> lights;

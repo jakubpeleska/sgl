@@ -157,15 +157,15 @@ vec3 reflect(const vec3& normal, const vec3& in)
 vec3 refract(const vec3& normal, const vec3& in, float ior)
 {
   vec3 i = normalize(in);
-  float thetaL = dot(normal, i);
   vec3 n = normal;
-  float invIor = 1 / ior;
+  float thetaL = dot(normal, i);
+  float invIor = ior;
   if (thetaL < 0) {
     thetaL *= -1;
+    invIor = 1 / ior;
   }
   else {
     n = normal * (-1);
-    invIor = ior;
   }
   float k = 1.0 - invIor * invIor * (1.0 - thetaL * thetaL);
   if (k < 0.0)

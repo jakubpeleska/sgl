@@ -34,6 +34,8 @@ Context::Context(int id, int width, int height) {
   drawingMode = SGL_POINTS;
   areaMode = SGL_FILL;
   depthEnabled = true;
+  currentMaterial = nullptr;
+  sceneOpened = false;
 }
 
 void Context::draw() {
@@ -194,7 +196,7 @@ vec3 Context::rayTraceRecursive(char depth, Ray& ray)
     ScenePrimitive* p = nullptr;
     HitInfo h;
     // find the closest primitive that intersects the ray
-    for (int i = 0; i < scenePrimitives.size(); i++) {
+    for (unsigned int i = 0; i < scenePrimitives.size(); i++) {
         if (scenePrimitives[i]->FindIntersection(ray, h)) {
           p = scenePrimitives[i];
         }
@@ -213,17 +215,17 @@ vec3 Context::rayTraceRecursive(char depth, Ray& ray)
         }
 
         if (depth < MAX_RAY_RECURSION_DEPTH) {
-            vec3 colorRefl = { 0,0,0 };
-            vec3 colorRefr = { 0,0,0 };
+            //vec3 colorRefl = { 0,0,0 };
+            //vec3 colorRefr = { 0,0,0 };
             if (p->material->ks != 0) {
                 Ray r = { position, reflect(normal, ray.direction) };
-                colorRefl = rayTraceRecursive(depth + 1, r);
+                ret += rayTraceRecursive(depth + 1, r) * p->material->ks;
             }
             if (p->material->tr != 0) {
                 Ray r = { position, refract(normal, ray.direction, p->material->ior) };
-                colorRefr = rayTraceRecursive(depth + 1, r);
+                ret += rayTraceRecursive(depth + 1, r) * p->material->tr;
             }
-            ret += colorRefl * p->material->ks + colorRefr * p->material->tr;
+            //ret += colorRefl * p->material->ks + colorRefr * p->material->tr;
         }
         return ret;
     }
@@ -248,7 +250,7 @@ void Context::rayTrace()
         normalize(&r.direction);
         HitInfo h;
         ScenePrimitive* p = nullptr;
-        for (int i = 0; i < scenePrimitives.size(); i++) {
+        for (unsigned int i = 0; i < scenePrimitives.size(); i++) {
           //// Backface culling - temporary!
           if (dynamic_cast<Triangle*>(scenePrimitives[i]) != nullptr) {
             if (dot(scenePrimitives[i]->GetNormal(r.origin), r.direction) > 0.0) {
@@ -265,7 +267,7 @@ void Context::rayTrace()
           vec3 cam = vec3(camPos);
           h.position = r.origin + r.direction * h.t;
           h.normal = p->GetNormal(h.position);
-          for (int i = 0; i < lights.size(); i++) {
+          for (unsigned int i = 0; i < lights.size(); i++) {
             if (dynamic_cast<PointLight*>(lights[i]) != nullptr) {
               PointLight& l = *((PointLight*)lights[i]);
               if (_isLightVisible(l, h.position)) {
@@ -486,7 +488,7 @@ vec3 Context::_pointLight(PointLight& l, Material& m, vec3& point, vec3& norm, v
 bool Context::_isLightVisible(PointLight& l, vec3& i) {
   Ray r = { i, l.position - i};
   HitInfo h;
-  for (int i = 0; i < scenePrimitives.size(); i++) {
+  for (unsigned int i = 0; i < scenePrimitives.size(); i++) {
     if (scenePrimitives[i]->FindIntersection(r, h) && h.t < LIGHT_ERROR) {
       return false;
     }
