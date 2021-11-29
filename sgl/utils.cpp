@@ -1,5 +1,7 @@
 #include "utils.h"
 
+#define _USE_MATH_DEFINES
+
 #include <cstring>
 #include <cmath>
 #include <iostream>
@@ -326,6 +328,16 @@ vec3 normalize(const vec3& v) {
   if (size == 1.0 || size == 0.0)
     return v;
   return v / size;
+}
+
+vec2 directionToUV(const vec3& normDir)
+{
+  float c = std::sqrt(normDir.x * normDir.x + normDir.y * normDir.y);
+  float r = 0;
+  if (c > 0) {
+    r = std::acos(normDir.z) / (2 * M_PI * c);
+  }
+  return vec2(0.5f + r*normDir.x, 0.5f + r*normDir.y);
 }
 
 vec3 vec3::operator +(const vec3& v) const
