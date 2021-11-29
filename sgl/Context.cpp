@@ -485,6 +485,7 @@ vec3 Context::_pointLight(PointLight& l, Material& m, vec3& point, vec3& norm, v
   return diffuse + specular;
 }
 
+// change parameters to ray
 bool Context::_isLightVisible(PointLight& l, vec3& i) {
   Ray r = { i, l.position - i};
   HitInfo h;
