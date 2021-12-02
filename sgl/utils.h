@@ -102,4 +102,5 @@ float clamp(float v, float l, float h);
 //---------------------------------------------------------------------------
 void printMatrix(float* mat);
 void printVec4(vec4 v);
-void printVec3(vec3 v);
+void printVec3(vec3 v); 
+void printVec2(vec2 v);

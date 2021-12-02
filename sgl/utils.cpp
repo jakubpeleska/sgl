@@ -416,3 +416,7 @@ void printVec4(vec4 v) {
 void printVec3(vec3 v) {
   printf("[ %f %f %f ]\n", v.x, v.y, v.z);
 }
+
+void printVec2(vec2 v) {
+  printf("[ %f %f ]\n", v.x, v.y);
+}
