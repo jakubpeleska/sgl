@@ -8,6 +8,7 @@
 #include "Light.h"
 
 class Context {
+
 public:
   // Init parameters
   int id;
@@ -17,6 +18,12 @@ public:
   // Drawing buffers
   float *colorBuffer;
   float *depthBuffer;
+
+  // Environment map
+  bool envSet = false;
+  int envWidth;
+  int envHeight;
+  float* envMap;
 
   // Drawing properties
   Color clearColor;
@@ -157,5 +164,6 @@ private:
   /// </summary>
   vec3 _pointLight(PointLight &l, Material &m, vec3 &pos, vec3 &norm, vec3& cam);
   bool _isLightVisible(PointLight& l, vec3& i);
-  vec3 rayTraceRecursive(char count, Ray& ray);
+  vec3 _rayTraceRecursive(char count, Ray& ray);
+  vec3 _envColorFromDirection(vec3& normDir);
 };

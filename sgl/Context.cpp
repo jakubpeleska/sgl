@@ -190,48 +190,6 @@ void Context::clearScene()
   lights.clear();
 }
 
-vec3 Context::rayTraceRecursive(char depth, Ray& ray)
-{
-    normalize(&ray.direction);
-    ScenePrimitive* p = nullptr;
-    HitInfo h;
-    // find the closest primitive that intersects the ray
-    for (unsigned int i = 0; i < scenePrimitives.size(); i++) {
-        if (scenePrimitives[i]->FindIntersection(ray, h)) {
-          p = scenePrimitives[i];
-        }
-    }
-    if (p != nullptr) {
-        vec3 position = ray.origin + ray.direction * h.t;
-        vec3 normal = p->GetNormal(position);
-
-        vec3 ret = { 0,0,0 };
-        for (Light* light : lights) {
-            if (dynamic_cast<PointLight*>(light) != nullptr) {
-                if (_isLightVisible(*((PointLight*)light), position)) {
-                    ret +=  _pointLight(*((PointLight*)light), *p->material, position, normal, ray.origin);
-                }
-            }
-        }
-
-        if (depth < MAX_RAY_RECURSION_DEPTH) {
-            //vec3 colorRefl = { 0,0,0 };
-            //vec3 colorRefr = { 0,0,0 };
-            if (p->material->ks != 0) {
-                Ray r = { position, reflect(normal, ray.direction) };
-                ret += rayTraceRecursive(depth + 1, r) * p->material->ks;
-            }
-            if (p->material->tr != 0) {
-                Ray r = { position, refract(normal, ray.direction, p->material->ior) };
-                ret += rayTraceRecursive(depth + 1, r) * p->material->tr;
-            }
-            //ret += colorRefl * p->material->ks + colorRefr * p->material->tr;
-        }
-        return ret;
-    }
-    return { 0,0,0 };
-}
-
 void Context::rayTrace()
 {
   float invCamera[16], invVPW[16];
@@ -278,12 +236,12 @@ void Context::rayTrace()
 
           if (p->material->ks != 0) {
             Ray refl = { h.position, reflect(h.normal, r.direction) };
-            color += rayTraceRecursive(0, refl) * p->material->ks;
+            color += _rayTraceRecursive(0, refl) * p->material->ks;
           }
 
           if (p->material->tr != 0) {
             Ray refr = { h.position, refract(h.normal, r.direction, p->material->ior) };
-            color += rayTraceRecursive(0, refr) * p->material->tr;
+            color += _rayTraceRecursive(0, refr) * p->material->tr;
           }
           
           unsigned index = (y * width + x);
@@ -294,6 +252,14 @@ void Context::rayTrace()
           if (depthEnabled) {
             depthBuffer[index] = h.t / length(r.direction);
           }
+        }
+        else {
+          unsigned index = (y * width + x);
+          unsigned colorIndex = index * 3;
+          vec3 color = _envColorFromDirection(r.direction);
+          colorBuffer[colorIndex] = color.x;
+          colorBuffer[colorIndex + 1] = color.y;
+          colorBuffer[colorIndex + 2] = color.z;
         }
       }
     }
@@ -703,4 +669,56 @@ void Context::_fillArea(std::vector<vec4>& points) {
     }
     else lineSort(&head, currentSize);
   }
+}
+
+vec3 Context::_rayTraceRecursive(char depth, Ray& ray)
+{
+  normalize(&ray.direction);
+  ScenePrimitive* p = nullptr;
+  HitInfo h;
+  // find the closest primitive that intersects the ray
+  for (unsigned int i = 0; i < scenePrimitives.size(); i++) {
+    if (scenePrimitives[i]->FindIntersection(ray, h)) {
+      p = scenePrimitives[i];
+    }
+  }
+  if (p != nullptr) {
+    vec3 position = ray.origin + ray.direction * h.t;
+    vec3 normal = p->GetNormal(position);
+
+    vec3 ret = { 0,0,0 };
+    for (Light* light : lights) {
+      if (dynamic_cast<PointLight*>(light) != nullptr) {
+        if (_isLightVisible(*((PointLight*)light), position)) {
+          ret += _pointLight(*((PointLight*)light), *p->material, position, normal, ray.origin);
+        }
+      }
+    }
+
+    if (depth < MAX_RAY_RECURSION_DEPTH) {
+      //vec3 colorRefl = { 0,0,0 };
+      //vec3 colorRefr = { 0,0,0 };
+      if (p->material->ks != 0) {
+        Ray r = { position, reflect(normal, ray.direction) };
+        ret += _rayTraceRecursive(depth + 1, r) * p->material->ks;
+      }
+      if (p->material->tr != 0) {
+        Ray r = { position, refract(normal, ray.direction, p->material->ior) };
+        ret += _rayTraceRecursive(depth + 1, r) * p->material->tr;
+      }
+      //ret += colorRefl * p->material->ks + colorRefr * p->material->tr;
+    }
+    return ret;
+  }
+  return _envColorFromDirection(ray.direction);
+}
+
+vec3 Context::_envColorFromDirection(vec3& normDir)
+{
+  if (!envSet) return vec3();
+  vec2 uv = directionToUV(normDir);
+  int y = uv.y * (float)envHeight;
+  int x = uv.x * (float)envWidth;
+  int index = (y * envWidth + x) * 3;
+  return vec3(envMap[index],  envMap[index + 1] , envMap[index + 2]);
 }
