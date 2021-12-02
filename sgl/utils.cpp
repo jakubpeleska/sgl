@@ -337,7 +337,7 @@ vec2 directionToUV(const vec3& normDir)
   if (c > 0) {
     r = std::acos(normDir.z) / (2 * M_PI * c);
   }
-  return vec2(0.5f + r*normDir.x, 0.5f + r*normDir.y);
+  return vec2(0.5f + r*normDir.x, -(-0.5f + r*normDir.y));
 }
 
 vec3 vec3::operator +(const vec3& v) const

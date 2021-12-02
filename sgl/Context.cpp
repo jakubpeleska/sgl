@@ -716,8 +716,9 @@ vec3 Context::_rayTraceRecursive(char depth, Ray& ray)
 vec3 Context::_envColorFromDirection(vec3& normDir)
 {
   if (!envSet) return vec3();
-  normalize(&normDir);
   vec2 uv = directionToUV(normDir);
-  int index = (uv.y * envHeight * width + uv.x * envWidth) * 3;
+  int y = uv.y * (float)envHeight;
+  int x = uv.x * (float)envWidth;
+  int index = (y * envWidth + x) * 3;
   return vec3(envMap[index],  envMap[index + 1] , envMap[index + 2]);
 }
