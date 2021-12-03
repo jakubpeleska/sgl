@@ -1,6 +1,8 @@
 #pragma once
 #include "utils.h"
 
+#define LIGHT_SAMPLES_COUNT 16
+
 class Light
 {
 public:

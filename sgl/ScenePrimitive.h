@@ -17,7 +17,10 @@ struct Material
 
 struct EmissiveMaterial : Material
 {
-
+	vec3 attenuation;
+	
+	EmissiveMaterial(vec3 color, vec3 attenuation) : Material(color, 1, 0, 0, 0, 0)	{ this->attenuation = attenuation; }
+	float attenuationWithDistance(float d);
 };
 
 struct Ray

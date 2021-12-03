@@ -208,7 +208,7 @@ vec3 Context::rayTraceRecursive(char depth, Ray& ray)
         vec3 ret = { 0,0,0 };
         for (Light* light : lights) {
             if (dynamic_cast<PointLight*>(light) != nullptr) {
-                if (_isLightVisible(*((PointLight*)light), position)) {
+                if (_isLightVisible(((PointLight*)light)->position, position)) {
                     ret +=  _pointLight(*((PointLight*)light), *p->material, position, normal, ray.origin);
                 }
             }
@@ -270,7 +270,7 @@ void Context::rayTrace()
           for (unsigned int i = 0; i < lights.size(); i++) {
             if (dynamic_cast<PointLight*>(lights[i]) != nullptr) {
               PointLight& l = *((PointLight*)lights[i]);
-              if (_isLightVisible(l, h.position)) {
+              if (_isLightVisible(l.position, h.position)) {
                 color = color + _pointLight(l, *p->material, h.position, h.normal, cam);
               }
             }
@@ -485,8 +485,8 @@ vec3 Context::_pointLight(PointLight& l, Material& m, vec3& point, vec3& norm, v
   return diffuse + specular;
 }
 
-bool Context::_isLightVisible(PointLight& l, vec3& i) {
-  Ray r = { i, l.position - i};
+bool Context::_isLightVisible(vec3& lPos, vec3& i) {
+  Ray r = { i, lPos - i};
   HitInfo h;
   for (unsigned int i = 0; i < scenePrimitives.size(); i++) {
     if (scenePrimitives[i]->FindIntersection(r, h) && h.t < LIGHT_ERROR) {

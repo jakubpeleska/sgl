@@ -13,6 +13,11 @@ Material::Material(vec3 _color, float _kd, float _ks, float _shine, float _T, fl
   ior = _ior;
 }
 
+float EmissiveMaterial::attenuationWithDistance(float d)
+{
+    return 1.0f / (attenuation.x + attenuation.y * d + attenuation.z * d * d);
+}
+
 Sphere::Sphere(float x, float y, float z, float radius, Material* m) {
 	this->position = { x, y, z };
 	this->radius = radius;
