@@ -32,6 +32,23 @@ public:
 	virtual ~PointLight() {};
 };
 
+class AreaLight : public Light
+{
+public:
+	vec3 position;
+	float attenuation;
+
+	AreaLight(float x, float y, float z, float r, float g, float b) : Light(r, g, b)
+	{
+		position = vec3(x, y, z);
+	}
+	float getIntensity() override {
+		return attenuation;
+	}
+
+	virtual ~AreaLight() {};
+};
+
 //class DirectionalLight : public Light
 //{
 //

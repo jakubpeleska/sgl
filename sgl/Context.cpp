@@ -22,6 +22,7 @@ Context::Context(int id, int width, int height) {
   matrixMode = SGL_MODELVIEW;
   isDrawing = false;
   pointSize = 1;
+  emissiveCnt = 0;
   _viewport = { 0, 0, width / 2, height / 2 };
   _transStacks[SGL_MODELVIEW].push(new float[16]);
   _transStacks[SGL_PROJECTION].push(new float[16]);

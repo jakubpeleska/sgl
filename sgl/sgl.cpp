@@ -585,6 +585,7 @@ void sglEmissiveMaterial(const float r, const float g, const float b,
         setErrCode(SGL_INVALID_OPERATION);
         return;
     }
-    _contextManager->currentContext->materials.push_back(new EmissiveMaterial(vec3(r, g, b), vec3(c0,c1,c2)));
-    _contextManager->currentContext->currentMaterial = _contextManager->currentContext->materials.back();
+    _contextManager->currentContext -> materials.push_back(new EmissiveMaterial(vec3(r, g, b), vec3(c0,c1,c2)));
+    _contextManager->currentContext -> currentMaterial = _contextManager->currentContext->materials.back();
+    _contextManager->currentContext -> emissiveCnt += 1;
 }

@@ -24,6 +24,7 @@ public:
   int pointSize;
   bool isDrawing;
   bool depthEnabled;
+  int emissiveCnt;
   sglEElementType drawingMode;
   sglEAreaMode areaMode;
   std::vector<vec4> VAO;

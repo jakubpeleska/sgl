@@ -1,6 +1,7 @@
 #include "ScenePrimitive.h"
 #include <stdio.h>
 #include <cmath>
+#include <typeinfo>
 
 Material::Material(vec3 _color, float _kd, float _ks, float _shine, float _T, float _ior)
 {
@@ -13,10 +14,6 @@ Material::Material(vec3 _color, float _kd, float _ks, float _shine, float _T, fl
   ior = _ior;
 }
 
-float EmissiveMaterial::attenuationWithDistance(float d)
-{
-    return 1.0f / (attenuation.x + attenuation.y * d + attenuation.z * d * d);
-}
 
 Sphere::Sphere(float x, float y, float z, float radius, Material* m) {
 	this->position = { x, y, z };
@@ -56,6 +53,17 @@ vec3 Sphere::GetNormal(vec3 &p)
 void Sphere::Transform(float* mat)
 {
   multVertex(mat, position);
+}
+
+float Triangle::computeAttenuation(float d)
+{
+    if (typeid(*material).name() != "class EmissiveMaterial") {
+        return -1.0f;
+    }
+    EmissiveMaterial* e = (EmissiveMaterial*)material;
+    vec3 e1 = v1 - v0, e2 = v2 - v0, normal = normalize(cross(e1, e2));
+    float area = length(normal) / 2.0f;
+    return () / (attenuation.x + attenuation.y * d + attenuation.z * d * d);
 }
 
 Triangle::Triangle(vec3 _v0, vec3 _v1, vec3 _v2, Material* m) {

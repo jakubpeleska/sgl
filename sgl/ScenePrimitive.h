@@ -3,6 +3,8 @@
 #include <math.h>
 #include <cfloat>
 
+class Triangle;
+
 struct Material 
 {
 	vec3 color;
@@ -20,7 +22,6 @@ struct EmissiveMaterial : Material
 	vec3 attenuation;
 	
 	EmissiveMaterial(vec3 color, vec3 attenuation) : Material(color, 1, 0, 0, 0, 0)	{ this->attenuation = attenuation; }
-	float attenuationWithDistance(float d);
 };
 
 struct Ray
@@ -73,6 +74,7 @@ class Triangle: public ScenePrimitive {
 		bool FindIntersection(const Ray& ray, HitInfo& h);
 		vec3 GetNormal(vec3 &p);
 		void Transform(float* mat);
+		float computeAttenuation(float d);
 		~Triangle() {};
 };
 
