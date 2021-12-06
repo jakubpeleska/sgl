@@ -689,7 +689,7 @@ vec3 Context::_rayTraceRecursive(char depth, Ray& ray)
     vec3 ret = { 0,0,0 };
     for (Light* light : lights) {
       if (dynamic_cast<PointLight*>(light) != nullptr) {
-        if (_isLightVisible(*((PointLight*)light), position)) {
+        if (_isLightVisible(((PointLight*)light)->position, position)) {
           ret += _pointLight(*((PointLight*)light), *p->material, position, normal, ray.origin);
         }
       }

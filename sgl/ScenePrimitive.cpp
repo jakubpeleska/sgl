@@ -63,7 +63,8 @@ float Triangle::computeAttenuation(float d)
     EmissiveMaterial* e = (EmissiveMaterial*)material;
     vec3 e1 = v1 - v0, e2 = v2 - v0, normal = normalize(cross(e1, e2));
     float area = length(normal) / 2.0f;
-    return () / (attenuation.x + attenuation.y * d + attenuation.z * d * d);
+    //return () / (attenuation.x + attenuation.y * d + attenuation.z * d * d);
+    return 0;
 }
 
 Triangle::Triangle(vec3 _v0, vec3 _v1, vec3 _v2, Material* m) {
