@@ -572,10 +572,15 @@ void sglRasterizeScene()
 
 void sglEnvironmentMap(const int width, const int height, float *texels) 
 {
-    if (!sglIsValidOperation()) {
-        setErrCode(SGL_INVALID_OPERATION);
-        return;
-    }
+  if (!sglIsValidOperation()) {
+      setErrCode(SGL_INVALID_OPERATION);
+      return;
+  }
+  auto context = _contextManager->currentContext;
+  context->envSet = true;
+  context->envHeight = height;
+  context->envWidth = width;
+  context->envMap = texels;
 }
 
 void sglEmissiveMaterial(const float r, const float g, const float b,

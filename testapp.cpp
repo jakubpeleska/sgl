@@ -1478,7 +1478,7 @@ int main(int argc, char **argv)
   cout << "test 5a..." << flush;
 
   /// read in the NFF file
-  const char *sceneFile = "cornell-blocks-arealight.nff";
+  const char *sceneFile = "../cornell-blocks-arealight.nff";
   sglSetContext(_contexts[0]);
   double time = RayTraceScene(sceneFile);
   totalTime += time;
@@ -1494,7 +1494,7 @@ int main(int argc, char **argv)
   cout << "test 5b..." << flush;
 
   /// read in the NFF file
-  const char *sceneFile = "cornell-blocks-arealight-color.nff";
+  const char *sceneFile = "../cornell-blocks-arealight-color.nff";
   sglSetContext(_contexts[1]);
   double time = RayTraceScene(sceneFile);
   totalTime += time;
@@ -1510,7 +1510,7 @@ int main(int argc, char **argv)
   cout << "test 5c..." << flush;
 
   /// read in the NFF file
-  const char *sceneFile = "basilica.nff";
+  const char *sceneFile = "../basilica.nff";
   sglSetContext(_contexts[2]);
   double time = RayTraceScene(sceneFile);
   totalTime += time;
@@ -1526,7 +1526,7 @@ int main(int argc, char **argv)
   cout << "test 5d..." << flush;
 
   /// read in the NFF file
-  const char *sceneFile = "uffizi.nff";
+  const char *sceneFile = "../uffizi.nff";
   sglSetContext(_contexts[3]);
   double time = RayTraceScene(sceneFile);
   totalTime += time;

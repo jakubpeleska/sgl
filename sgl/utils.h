@@ -44,6 +44,12 @@ struct vec3 {
     vec3 operator /(const float s) const;
 };
 
+struct vec2 {
+  float x, y;
+  vec2() : x(0.0), y(0.0) {}
+  vec2(float x, float y) : x(x), y(y) {}
+};
+
 struct Viewport {
   int x, y, widthHalf, heightHalf;
 };
@@ -84,9 +90,7 @@ void normalize(vec4* v);
 void normalize(vec3* v);
 vec4 normalize(vec4& v);
 vec3 normalize(const vec3& v);
-void adj(float* matrix, float* adjMat);
-float determinant(float* matrix, int deg);
-
+vec2 directionToUV(const vec3& normDir);
 //---------------------------------------------------------------------------
 // Other
 //---------------------------------------------------------------------------
@@ -101,4 +105,5 @@ float attenuationWithDistance(float d, const vec3& attenuation);
 //---------------------------------------------------------------------------
 void printMatrix(float* mat);
 void printVec4(vec4 v);
-void printVec3(vec3 v);
+void printVec3(vec3 v); 
+void printVec2(vec2 v);
