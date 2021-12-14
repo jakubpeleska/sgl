@@ -179,7 +179,11 @@ void sglEnd(void) {
   if (c->sceneOpened && c->drawingMode == SGL_POLYGON) {
     auto VAO = c->VAO;
     for (size_t i = 0; i < c->VAO.size(); i += 3) {
+        std::cout << typeid(*c->currentMaterial).name() << std::endl;
       c->scenePrimitives.push_back(new Triangle(c->VAO[i], c->VAO[i + 1], c->VAO[i + 2], c->currentMaterial));
+      if (dynamic_cast<EmissiveMaterial*>(c->currentMaterial) != nullptr) {
+          c->lights.push_back(new AreaLight((Triangle*)c->scenePrimitives.back()));
+      }
     }
     c->VAO.clear();
   }
@@ -590,6 +594,7 @@ void sglEmissiveMaterial(const float r, const float g, const float b,
         setErrCode(SGL_INVALID_OPERATION);
         return;
     }
+    std::cout << _contextManager->currentContext->materials.size() << std::endl;
     _contextManager->currentContext -> materials.push_back(new EmissiveMaterial(vec3(r, g, b), vec3(c0,c1,c2)));
     _contextManager->currentContext -> currentMaterial = _contextManager->currentContext->materials.back();
     _contextManager->currentContext -> emissiveCnt += 1;

@@ -3,6 +3,8 @@
 #include <math.h>
 #include <cfloat>
 
+#define LIGHT_SAMPLES_COUNT 16.0f
+
 class Triangle;
 
 struct Material 
@@ -15,6 +17,7 @@ struct Material
 	float ks;
 	float ior;
 	Material(vec3 color, float _kd, float _ks, float _shine, float _T, float _ior);
+	virtual ~Material() {}
 };
 
 struct EmissiveMaterial : Material
@@ -22,6 +25,7 @@ struct EmissiveMaterial : Material
 	vec3 attenuation;
 	
 	EmissiveMaterial(vec3 color, vec3 attenuation) : Material(color, 1, 0, 0, 0, 0)	{ this->attenuation = attenuation; }
+	virtual ~EmissiveMaterial() {}
 };
 
 struct Ray
@@ -71,10 +75,12 @@ class Triangle: public ScenePrimitive {
 		Triangle(vec3 _v0, vec3 _v1, vec3 _v2, Material* m);
 		Triangle(vec4 _v0, vec4 _v1, vec4 _v2, Material* m);
 
+		vec3 randomPoint();
+
 		bool FindIntersection(const Ray& ray, HitInfo& h);
 		vec3 GetNormal(vec3 &p);
 		void Transform(float* mat);
-		float computeAttenuation(float d);
+		float computeAttenuation(float d, vec3& rayDir);
 		~Triangle() {};
 };
 

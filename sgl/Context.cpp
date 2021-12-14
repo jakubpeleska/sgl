@@ -222,29 +222,45 @@ void Context::rayTrace()
         }
         
         if (p != nullptr) {
-          vec3 color = vec3();
-          vec3 cam = vec3(camPos);
-          h.position = r.origin + r.direction * h.t;
-          h.normal = p->GetNormal(h.position);
-          for (unsigned int i = 0; i < lights.size(); i++) {
-            if (dynamic_cast<PointLight*>(lights[i]) != nullptr) {
-              PointLight& l = *((PointLight*)lights[i]);
-              if (_isLightVisible(l.position, h.position)) {
-                color = color + _pointLight(l, *p->material, h.position, h.normal, cam);
-              }
+            vec3 color = vec3();
+            if (dynamic_cast<EmissiveMaterial*>(p->material) != nullptr) {
+                color = p->material->color;
             }
-          }
-
-          if (p->material->ks != 0) {
-            Ray refl = { h.position, reflect(h.normal, r.direction) };
-            color += _rayTraceRecursive(0, refl) * p->material->ks;
-          }
-
-          if (p->material->tr != 0) {
-            Ray refr = { h.position, refract(h.normal, r.direction, p->material->ior) };
-            color += _rayTraceRecursive(0, refr) * p->material->tr;
-          }
+            else{
+              vec3 cam = vec3(camPos);
+              h.position = r.origin + r.direction * h.t;
+              h.normal = p->GetNormal(h.position);
+              for (unsigned int i = 0; i < lights.size(); i++) {
+                if (dynamic_cast<PointLight*>(lights[i]) != nullptr) {
+                  PointLight& l = *((PointLight*)lights[i]);
+                  if (_isLightVisible(l.position, h.position)) {
+                    color = color + _lightColor(l, l.position, *p->material, h.position, h.normal, cam);
+                  }
+                  continue;
+                }
+                if (dynamic_cast<AreaLight*>(lights[i]) != nullptr) {
+                    AreaLight& l = *((AreaLight*)lights[i]);
+                    for (int i = 0; i < LIGHT_SAMPLES_COUNT; i += 1) {
+                        vec3 pos = l.Sample();
+                        if (_isLightVisible(pos, h.position)) {
+                            color = color + _lightColor(l, pos, *p->material, h.position, h.normal, cam);
+                        }
+                    }
+                }
+              }
           
+          
+          
+              if (p->material->ks != 0) {
+                Ray refl = { h.position, reflect(h.normal, r.direction) };
+                color += _rayTraceRecursive(0, refl) * p->material->ks;
+              }
+
+              if (p->material->tr != 0) {
+                Ray refr = { h.position, refract(h.normal, r.direction, p->material->ior) };
+                color += _rayTraceRecursive(0, refr) * p->material->tr;
+              }
+          }
           unsigned index = (y * width + x);
           unsigned colorIndex = index * 3;
           colorBuffer[colorIndex] = color.x;
@@ -436,9 +452,10 @@ void Context::_draw8Points(int x, int y, vec4& center)
     _drawPoint(center.x - y, center.y - x, center.z);
 }
 
-vec3 Context::_pointLight(PointLight& l, Material& m, vec3& point, vec3& norm, vec3& cam)
+vec3 Context::_lightColor(Light& l, vec3& lPos, Material& m, vec3& point, vec3& norm, vec3& cam)
 {
-  vec3 L = l.position - point;
+  vec3 L = lPos - point;
+  float dist = length(L);
   normalize(&L);
   vec3 R = reflect(norm, vec3() - L);
   normalize(&R);
@@ -449,7 +466,7 @@ vec3 Context::_pointLight(PointLight& l, Material& m, vec3& point, vec3& norm, v
   
   vec3 diffuse = m.diffuse * (l.color * cosAlpha);
   vec3 specular = m.specular * (l.color * pow(cosBeta, m.shininess));
-  return diffuse + specular;
+  return (diffuse + specular) * l.getIntensity(dist, L);
 }
 
 bool Context::_isLightVisible(vec3& lPos, vec3& i) {
@@ -690,8 +707,17 @@ vec3 Context::_rayTraceRecursive(char depth, Ray& ray)
     for (Light* light : lights) {
       if (dynamic_cast<PointLight*>(light) != nullptr) {
         if (_isLightVisible(((PointLight*)light)->position, position)) {
-          ret += _pointLight(*((PointLight*)light), *p->material, position, normal, ray.origin);
+          ret += _lightColor(*((PointLight*)light), ((PointLight*)light)->position, *p->material, position, normal, ray.origin);
         }
+      }
+      if (dynamic_cast<AreaLight*>(light) != nullptr) {
+          AreaLight& l = *((AreaLight*)light);
+          for (int i = 0; i < LIGHT_SAMPLES_COUNT; i += 1) {
+              vec3 pos = l.Sample();
+              if (_isLightVisible(pos, h.position)) {
+                  ret += _lightColor(l, pos, *p->material, position, normal, ray.origin);
+              }
+          }
       }
     }
 

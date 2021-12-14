@@ -7,11 +7,12 @@ class Light
 {
 public:
 	vec3 color;
+	Light(vec3& c) : color(c){}
 	Light(float r, float g, float b)
 	{
 		color = vec3(r, g, b);
 	}
-	virtual float getIntensity() = 0;
+	virtual float getIntensity(float, vec3&) = 0;
 
 	virtual ~Light() {};
 };
@@ -25,7 +26,7 @@ public:
 	{
 		position = vec3(x, y, z);
 	}
-	float getIntensity() override {
+	float getIntensity(float, vec3&) override {
 		return 1;
 	}
 
@@ -35,15 +36,19 @@ public:
 class AreaLight : public Light
 {
 public:
-	vec3 position;
-	float attenuation;
+	Triangle* base;
 
-	AreaLight(float x, float y, float z, float r, float g, float b) : Light(r, g, b)
+	AreaLight(Triangle * t) : Light(t->material->color)
 	{
-		position = vec3(x, y, z);
+		base = t;
 	}
-	float getIntensity() override {
-		return attenuation;
+
+	float getIntensity(float dist, vec3& dir) override {
+		return base->computeAttenuation(dist, dir);
+	}
+
+	vec3 Sample() {
+		return base->randomPoint();
 	}
 
 	virtual ~AreaLight() {};
