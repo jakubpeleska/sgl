@@ -163,7 +163,7 @@ private:
   /// <summary>
   /// Calculate color from point light.
   /// </summary>
-  vec3 _pointLight(PointLight &l, Material &m, vec3 &pos, vec3 &norm, vec3& cam);
+  vec3 _pointOnLightSource(Light& l, vec3& lPos, Material& m, vec3& point, vec3& norm, vec3& cam);
   bool _isLightVisible(vec3& lightPos, vec3& i);
   vec3 _rayTraceRecursive(char count, Ray& ray);
   vec3 _envColorFromDirection(vec3& normDir);

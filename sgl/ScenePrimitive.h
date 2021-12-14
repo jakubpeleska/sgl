@@ -3,6 +3,8 @@
 #include <math.h>
 #include <cfloat>
 
+#define LIGHT_SAMPLES_COUNT 16.0f
+
 class Triangle;
 
 struct Material 
@@ -74,7 +76,8 @@ class Triangle: public ScenePrimitive {
 		bool FindIntersection(const Ray& ray, HitInfo& h);
 		vec3 GetNormal(vec3 &p);
 		void Transform(float* mat);
-		float computeAttenuation(float d);
+		float computeWeight(float d, const vec3 rayDir) const;
+		vec3 randomPoint() const;
 		~Triangle() {};
 };
 
