@@ -57,7 +57,6 @@ void Sphere::Transform(float* mat)
 
 float Triangle::computeAttenuation(float d, vec3& dir)
 {
-    EmissiveMaterial* e = (EmissiveMaterial*)material;
     vec3 e1 = v1 - v0, e2 = v2 - v0, normal = cross(e1, e2);
     float area = length(normal) / 2.0f;
     normalize(&normal);
