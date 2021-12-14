@@ -180,9 +180,6 @@ void sglEnd(void) {
     auto VAO = c->VAO;
     for (size_t i = 0; i < c->VAO.size(); i += 3) {
       c->scenePrimitives.push_back(new Triangle(c->VAO[i], c->VAO[i + 1], c->VAO[i + 2], c->currentMaterial));
-      if (typeid(c->currentMaterial).name() == "class EmissiveMaterial") {
-          c->lights.push_back(new AreaLight((Triangle*)c->scenePrimitives.back()));
-      }
     }
     c->VAO.clear();
   }

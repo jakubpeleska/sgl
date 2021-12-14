@@ -55,6 +55,18 @@ void Sphere::Transform(float* mat)
   multVertex(mat, position);
 }
 
+float Triangle::computeAttenuation(float d)
+{
+    if (typeid(*material).name() != "class EmissiveMaterial") {
+        return -1.0f;
+    }
+    EmissiveMaterial* e = (EmissiveMaterial*)material;
+    vec3 e1 = v1 - v0, e2 = v2 - v0, normal = normalize(cross(e1, e2));
+    float area = length(normal) / 2.0f;
+    //return () / (attenuation.x + attenuation.y * d + attenuation.z * d * d);
+    return 0;
+}
+
 Triangle::Triangle(vec3 _v0, vec3 _v1, vec3 _v2, Material* m) {
   v0 = _v0;
   v1 = _v1;
@@ -70,27 +82,6 @@ Triangle::Triangle(vec4 _v0, vec4 _v1, vec4 _v2, Material* m) {
   _normal = cross(v1 - v0, v2 - v0);
   normalize(&_normal);
   material = m;
-}
-
-vec3 Triangle::randomPoint() const
-{
-    vec3 e1 = v1 - v0, e2 = v2 - v0;
-    float r1 = sqrt(rand() / RAND_MAX), r2 = rand() / RAND_MAX;
-    float u = 1 - r1, v = (1 - r2) * r1;
-    return v0 + v1 * u + v2 * v;
-}
-
-float Triangle::computeWeight(float d, const vec3 rayDir) const
-{
-    if (typeid(*material).name() != "class EmissiveMaterial") {
-        return -1.0f;
-    }
-    EmissiveMaterial* e = (EmissiveMaterial*)material;
-    vec3 e1 = v1 - v0, e2 = v2 - v0, normal = normalize(cross(e1, e2));
-    float area = length(normal) / 2.0f;
-    return (length(cross(e1, e2)) * 0.5 * dot(normal, normalize(rayDir) * -1.0f)) /
-        (LIGHT_SAMPLES_COUNT *
-            (e->attenuation.x + e->attenuation.y * d + e->attenuation.z * d * d));
 }
 
 bool Triangle::FindIntersection(const Ray& ray, HitInfo& h) {

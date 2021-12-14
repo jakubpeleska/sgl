@@ -401,6 +401,13 @@ float clamp(float v, float l, float h)
     return v < l ? l : (h < v ? h : v);
 }
 
+vec3 randomPoint(const vec3& p, const vec3& vec1, const vec3& vec2)
+{
+    float r1 = sqrt(rand() / RAND_MAX), r2 = rand() / RAND_MAX;
+    float u = 1 - r1, v = (1 - r2) * r1;
+    return p + vec1 * u + vec2 * v;
+}
+
 //---------------------------------------------------------------------------
 // Debug
 //---------------------------------------------------------------------------

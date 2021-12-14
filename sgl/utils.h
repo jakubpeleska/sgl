@@ -96,7 +96,8 @@ vec2 directionToUV(const vec3& normDir);
 //---------------------------------------------------------------------------
 
 float clamp(float v, float l, float h);
-
+vec3 randomPoint(const vec3& p, const vec3& vec1, const vec3& vec2);
+float attenuationWithDistance(float d, const vec3& attenuation);
 
 
 //---------------------------------------------------------------------------

@@ -1,21 +1,17 @@
 #pragma once
 #include "utils.h"
 
-
+#define LIGHT_SAMPLES_COUNT 16
 
 class Light
 {
 public:
 	vec3 color;
-	Light(vec3& color)
-	{
-		this->color = color;
-	}
 	Light(float r, float g, float b)
 	{
 		color = vec3(r, g, b);
 	}
-	virtual float getIntensity(float, const vec3& dir) = 0;
+	virtual float getIntensity() = 0;
 
 	virtual ~Light() {};
 };
@@ -29,7 +25,7 @@ public:
 	{
 		position = vec3(x, y, z);
 	}
-	float getIntensity(float, const vec3&) override {
+	float getIntensity() override {
 		return 1;
 	}
 
@@ -39,19 +35,15 @@ public:
 class AreaLight : public Light
 {
 public:
-	ScenePrimitive* base;
+	vec3 position;
+	float attenuation;
 
-	AreaLight(Triangle* t) : Light(t->material->color)
+	AreaLight(float x, float y, float z, float r, float g, float b) : Light(r, g, b)
 	{
-		base = t;
+		position = vec3(x, y, z);
 	}
-
-	void Sample(vec3& position) {
-		position = ((Triangle*)base)->randomPoint();
-	}
-
-	float getIntensity(float dist, const vec3& dir) override {
-		return ((Triangle*)base)->computeWeight(dist, dir);
+	float getIntensity() override {
+		return attenuation;
 	}
 
 	virtual ~AreaLight() {};
